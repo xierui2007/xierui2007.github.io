@@ -1,0 +1,1453 @@
+@charset "utf-8";
+/* =====================================================================
+   Ciallo⌒★  ·  B 方案（视觉进化版）  ·  b.css
+   ---------------------------------------------------------------------
+   与 A 版的区别只有一件事：把「3px 黑描边 + 马卡龙」从皮肤变成结构。
+
+   1. 86px 书脊从装饰变成常驻索引（CIALLO 竖排 / 帖号 / 滚动进度）
+   2. 排版回到杂志逻辑：字魂体做呐喊，宋体做叙述，正文不再是全站 bold
+   3. 卡片放弃「图上压字」，改成编目行（序号 / 竖排日期 / 标题 / 小图）
+   4. 动效只留三处：首屏逐行揭示、编目行硬投影位移、书脊进度
+
+   色板与原站完全一致，只多一个纸色 --leaf 给正文阅读区。
+   ===================================================================== */
+
+/* ---------- 0. 字体 ------------------------------------------------- */
+@font-face {
+  font-family: "B-Display";   /* 字魂189号·星岩乐黑 */
+  src: url("../fonts/xingyan.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "B-Hei";       /* 黑体 */
+  src: url("../fonts/simhei.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "B-Song";      /* 思源宋体 Bold（子集化） */
+  src: url("../fonts/songti.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* ---------- 1. 令牌 ------------------------------------------------- */
+:root {
+  --ink:    #000;
+  --paper:  #fff;
+  --leaf:   #faf7f0;   /* 纸色：阅读区 */
+  --wash:   #f6fcfc;
+  --mint:   #81d7d7;
+  --blue:   #5889c9;
+  --footer: #ddf4f4;
+  --muted:  #6b6b6b;
+  --hair:   #000;
+
+  --line:   3px;
+  --rule:   var(--line) solid var(--ink);
+
+  --rail:   86px;
+  --header: 96px;
+
+  /* 阅读栏宽：正文、报头、落款、结束行、页脚全部共用这一个宽度 */
+  --read:   780px;
+  /* 版心两侧留白（与 --read 一起决定栏的位置） */
+  --pad-x:  clamp(16px, 3.6vw, 64px);
+
+  --f-body:  "B-Hei", "SimHei", "黑体", "Microsoft YaHei", sans-serif;
+  --f-song:  "B-Song", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --f-disp:  "B-Display", "B-Hei", "SimHei", sans-serif;
+
+  --ease: cubic-bezier(.22, .68, .24, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding: var(--header) 0 0 var(--rail);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-weight: 400;          /* ← 关键改动：正文不再全站加粗 */
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { border: 0; max-width: 100%; }
+a { color: inherit; }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- 2. 报头 ------------------------------------------------- */
+.bhead {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 80;
+  height: var(--header);
+  display: flex;
+  align-items: stretch;
+  background: var(--paper);
+  border-bottom: var(--rule);
+}
+
+/* 左上角「三条杠」：改成纯 CSS 画。
+   宽度用 --rail，和书脊的竖线同一条边，保证两条线严丝合缝。
+   三条杠的整体尺寸沿用旧 logo.png 的渲染尺寸（40 × 5，间距 10），只是不再用图。 */
+.bhead__logo {
+  width: var(--rail);
+  height: var(--header);
+  flex: 0 0 auto;
+  border-right: var(--rule);
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+.bhead__bars {
+  display: grid;
+  gap: 10px;
+  width: 40px;
+}
+.bhead__bars i {
+  display: block;
+  height: 5px;
+  background: var(--ink);
+}
+
+/* 站名：绝对居中于整条报头（= 视口中线）。
+   之前用 flex:1 居中，居中区间被左 logo 与右导航夹着，
+   两边宽度不等就会整体偏移；脱离文档流后才真正落在页面正中。 */
+.bhead__mark {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-family: var(--f-disp);
+  font-size: 52px;
+  line-height: 1;
+  text-decoration: none;
+  letter-spacing: .01em;
+}
+
+.bhead__nav {
+  flex: 0 0 auto;
+  margin-left: auto;      /* 站名脱离流后，靠它把导航顶到最右 */
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 30px;
+  border-left: var(--rule);
+  font-family: var(--f-song);
+  font-size: 14px;
+  letter-spacing: .12em;
+}
+.bhead__nav a { text-decoration: none; color: var(--muted); }
+.bhead__nav a:hover { color: var(--ink); }
+
+/* ---------- 3. 书脊（常驻索引）------------------------------------- */
+.spine {
+  position: fixed;
+  left: 0;
+  top: var(--header);
+  bottom: 0;
+  width: var(--rail);
+  z-index: 70;
+  background: var(--paper);
+  border-right: var(--rule);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 0 0;
+  pointer-events: none;
+}
+
+.spine__mark {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--f-disp);
+  font-size: 16px;
+  letter-spacing: .46em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.spine__index {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-bottom: 16px;
+}
+.spine__index span {
+  font-family: var(--f-song);
+  font-size: 9px;
+  letter-spacing: .28em;
+  color: var(--muted);
+  text-indent: .28em;
+}
+.spine__index em {
+  font-family: var(--f-disp);
+  font-style: normal;
+  font-size: 26px;
+  letter-spacing: .06em;
+  color: var(--ink);
+}
+
+.spine__bar {
+  position: relative;
+  width: 3px;
+  height: 190px;
+  background: #e8e8e8;
+  margin-bottom: 0;
+}
+.spine__bar i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+  height: 0;
+  background: var(--mint);
+  transition: height .12s linear;
+}
+
+/* 手机端进度条 */
+.bprogress {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--header);
+  height: 3px;
+  z-index: 85;
+  background: rgb(0 0 0 / 8%);
+}
+.bprogress i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--mint);
+}
+
+/* ---------- 4. 首屏 ------------------------------------------------- */
+.bhero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 45%);
+  min-height: clamp(640px, calc(100vh - var(--header)), 880px);
+}
+
+.bhero__type {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(40px, 5vw, 76px) clamp(28px, 3.4vw, 56px)
+           clamp(36px, 4vw, 64px) clamp(28px, 4.8vw, 92px);
+  min-width: 0;
+}
+
+.bhero__eyebrow {
+  margin: 0 0 clamp(18px, 2.6vw, 40px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--f-song);
+  font-size: 13px;
+  letter-spacing: .26em;
+  color: var(--ink);
+}
+.bhero__eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgb(0 0 0 / 22%);
+}
+.bhero__dot {
+  width: 10px;
+  height: 10px;
+  background: var(--mint);
+  border: var(--line) solid var(--ink);
+  flex: 0 0 auto;
+}
+
+/* 逐行揭示用：外层 overflow 裁切，内层位移 */
+.bhero__title,
+.bhero__ask { margin: 0; }
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .06em;    /* 别把字的下沿裁掉 */
+}
+.line > span {
+  display: block;
+  /* 初始位移写进 keyframes 而不是写在基础样式上：
+     万一动画没跑（无头浏览器、被扩展拦掉、老浏览器），文字也是可见的，不会凭空消失 */
+  animation: line-up .78s var(--ease) both;
+}
+.bhero__ask .line > span { animation-delay: .11s; }
+
+@keyframes line-up {
+  from { transform: translateY(112%); }
+  to   { transform: translateY(0); }
+}
+
+.bhero__title {
+  font-family: var(--f-disp);
+  font-weight: 400;
+  font-size: clamp(56px, 9.1vw, 148px);
+  line-height: .92;
+  letter-spacing: .01em;
+}
+
+.bhero__ask .arw { font-style: normal; color: var(--blue); }
+
+.bhero__ask {
+  margin: clamp(14px, 1.6vw, 26px) 0 0 clamp(36px, 9vw, 172px);
+  font-family: var(--f-disp);
+  font-size: clamp(30px, 4.2vw, 71px);
+  line-height: .96;
+  color: var(--ink);
+}
+
+/* 蓝色小票：把原站的蓝面板压成一张贴纸 */
+.bhero__ticket {
+  margin-top: clamp(32px, 3.6vw, 58px);
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+  padding: clamp(16px, 1.5vw, 24px) clamp(18px, 1.7vw, 26px) clamp(12px, 1.2vw, 18px);
+  background: var(--blue);
+  border: var(--rule) solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  transform: rotate(-1.2deg);
+  transform-origin: left bottom;
+}
+.bhero__cta {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+.bhero__cta img { width: clamp(190px, 15vw, 262px); height: auto; display: block; }
+.bhero__cta span {
+  position: absolute;
+  left: 7.5%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--f-disp);
+  font-size: clamp(12px, .92vw, 17px);
+  letter-spacing: .16em;
+  line-height: 1;
+  color: var(--ink);
+  pointer-events: none;
+}
+.bhero__ticket p {
+  margin: clamp(8px, .8vw, 12px) 0 0;
+  font-family: var(--f-song);
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: #fff;
+}
+
+/* 首屏底部基线：把大量留白收成一个“版面”而不是“没写完” */
+.bhero__foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgb(0 0 0 / 22%);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .18em;
+  color: #4a4a4a;
+}
+.bhero__scroll {
+  font-family: var(--f-disp);
+  font-size: 11px;
+  letter-spacing: .22em;
+  color: var(--ink);
+}
+
+/* 右：插图 */
+.bhero__art {
+  position: relative;
+  margin: 0;
+  border-left: var(--rule);
+  overflow: hidden;
+  background: var(--wash);
+  min-width: 0;
+}
+/* 图片绝对定位，否则它的天然高度会把整行撑破首屏 */
+.bhero__art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  display: block;
+}
+
+.bhero__stamp {
+  position: absolute;
+  top: clamp(16px, 2vw, 30px);
+  left: clamp(16px, 2vw, 30px);
+  padding: 5px 10px 6px;
+  background: var(--paper);
+  border: var(--line) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--f-disp);
+  font-size: 15px;
+  letter-spacing: .06em;
+  transform: rotate(-4deg);
+}
+
+.bhero__art figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  padding: 14px 6px 10px;
+  background: var(--mint);
+  border-top: var(--line) solid var(--ink);
+  border-left: var(--line) solid var(--ink);
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .3em;
+}
+
+/* ---------- 5. 薄荷分段条（薄版）----------------------------------- */
+.btape {
+  display: grid;
+  grid-template-columns: 58% 27% 15%;
+  height: 9px;
+  border-bottom: var(--rule);
+}
+.btape i { background: var(--mint); }
+.btape i + i { border-left: var(--line) solid var(--ink); }
+
+/* ---------- 6. 编目行 ----------------------------------------------- */
+.bindex {
+  background: var(--leaf);
+  padding: clamp(40px, 4.6vw, 76px) clamp(16px, 4.8vw, 92px)
+           clamp(48px, 5vw, 88px);
+}
+
+.bindex__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 14px;
+  margin-bottom: clamp(28px, 3vw, 44px);
+  border-bottom: var(--rule);
+}
+.bindex__head h2 {
+  margin: 0;
+  font-family: var(--f-song);
+  font-weight: 700;
+  font-size: clamp(26px, 2.4vw, 36px);
+  letter-spacing: .14em;
+}
+.bindex__head h2 span {
+  font-family: var(--f-body);
+  font-size: 11px;
+  letter-spacing: .28em;
+  color: var(--muted);
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.bindex__head p {
+  margin: 0;
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .2em;
+  color: var(--muted);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 68px 56px minmax(0, 1fr) auto;
+  align-items: stretch;
+  background: var(--paper);
+  border: var(--rule) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  text-decoration: none;
+  color: inherit;
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.entry + .entry { margin-top: 20px; }
+.entry:hover,
+.entry:focus-visible {
+  transform: translate(-3px, -3px);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.entry__no {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  padding-bottom: 3px;    /* 字魂体下沉，补偿一下光学居中 */
+  background: var(--mint);
+  border-right: var(--rule);
+  font-family: var(--f-disp);
+  font-size: 20px;
+  letter-spacing: .04em;
+  transition: background .18s linear, color .18s linear;
+}
+.entry:hover .entry__no { background: var(--blue); color: #fff; }
+
+.entry__date {
+  writing-mode: vertical-rl;      /* 农历竖排：汉字竖读本来就顺 */
+  text-orientation: upright;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--hair);
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .1em;
+  padding: 12px 0;
+  color: var(--ink);
+}
+
+.entry__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;   /* 行高由右侧封面决定，正文垂直居中才不显空 */
+  gap: 4px;
+  padding: clamp(14px, 1.5vw, 22px) clamp(14px, 1.8vw, 26px);
+  min-width: 0;
+}
+.entry__meta {
+  font-family: var(--f-song);
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: var(--muted);
+}
+.entry__title {
+  font-family: var(--f-disp);
+  font-size: clamp(19px, 1.7vw, 26px);
+  line-height: 1.16;
+}
+.entry__sub {
+  font-family: var(--f-song);
+  font-size: 13px;
+  line-height: 1.55;
+  color: #3d3d3d;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+/* 封面缩略图：不再裁成正方形。
+   源图统一是 350×200（7:4），这里用 aspect-ratio 直接锁同比，
+   object-fit 只是兜底——同比例时图片一个像素都不会被裁。 */
+.entry__thumb {
+  border-left: var(--rule);
+  padding: 12px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.entry__thumb img {
+  width: 196px;
+  height: auto;
+  aspect-ratio: 7 / 4;
+  object-fit: cover;
+  object-position: center 40%;
+  border: var(--line) solid var(--ink);
+  display: block;
+}
+
+/* ---------- 7. 分页 ------------------------------------------------- */
+.bpager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin-top: clamp(28px, 3vw, 44px);
+  font-family: var(--f-disp);
+  font-size: 18px;
+}
+.bpager span { color: #b9b9b9; }
+.bpager .is-current {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  border: var(--rule) solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--paper);
+}
+
+/* ---------- 8. 页脚 ------------------------------------------------- */
+.bfoot {
+  background: var(--footer);
+  border-top: var(--rule);
+  padding: 30px 0 34px;
+}
+.bfoot__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px 40px;
+  /* 居中，且与正文栏同宽 */
+  width: min(var(--read), calc(100% - var(--pad-x) * 2));
+  margin-inline: auto;
+  padding: 0;
+}
+.bfoot__col {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 12px;
+  font-family: var(--f-song);
+  font-size: 13px;
+  letter-spacing: .06em;
+}
+.bfoot__col li:first-child {
+  padding-right: 10px;
+  border-right: 1px solid rgb(0 0 0 / 35%);
+  margin-right: 2px;
+}
+.bfoot__col a { color: var(--muted); text-decoration: none; }
+.bfoot__col a:hover { color: var(--ink); text-decoration: underline; }
+.bfoot__col span { color: var(--muted); }
+
+.bfoot__meta {
+  width: min(var(--read), calc(100% - var(--pad-x) * 2));
+  margin: 22px auto 0;
+  padding: 0;
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .12em;
+  line-height: 1.9;
+  color: #2b2b2b;
+}
+.bfoot__meta p { margin: 0; }
+.bfoot__meta a { text-decoration: none; border-bottom: 1px solid rgb(0 0 0 / 30%); }
+
+/* ---------- 9. 中等宽度 --------------------------------------------- */
+@media (max-width: 1280px) {
+  .bhead__mark { font-size: 40px; }
+  .bhero { grid-template-columns: minmax(0, 1fr) 42%; }
+  .entry { grid-template-columns: 60px 44px minmax(0, 1fr) auto; }
+  .entry__thumb img { width: 168px; height: auto; }
+}
+
+/* ---------- 10. 手机 ------------------------------------------------- */
+@media (max-width: 820px) {
+  :root { --header: 72px; --rail: 0px; }
+
+  body { padding-left: 0; }
+
+  .bprogress { display: block; }
+  .spine { display: none; }
+
+  .bhead__logo { width: 72px; height: 72px; }
+  .bhead__bars { width: 30px; gap: 8px; }
+  .bhead__bars i { height: 4px; }
+  .bhead__mark { font-size: 30px; }
+  .bhead__nav {
+    padding: 0 14px;
+    gap: 14px;
+    font-size: 12px;
+    letter-spacing: .06em;
+  }
+  .bhead__nav a + a { display: none; }   /* 窄屏只留「关于此站」 */
+
+  .bhero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .bhero__type {
+    padding: 30px 20px 36px;
+    border-bottom: var(--rule);
+  }
+  .bhero__eyebrow { font-size: 11px; letter-spacing: .18em; margin-bottom: 18px; }
+  .bhero__title { font-size: clamp(46px, 16vw, 104px); }
+  .bhero__ask {
+    margin: 12px 0 0 13vw;
+    font-size: clamp(26px, 9vw, 52px);
+  }
+  .bhero__ticket {
+    margin-top: 30px;
+    align-self: stretch;
+    transform: none;
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 14px 16px 12px;
+  }
+  .bhero__cta { width: 100%; }
+  .bhero__cta img { width: 100%; }
+  .bhero__cta span { font-size: 16px; left: 6.5%; }
+  .bhero__ticket p { font-size: 10px; letter-spacing: .04em; white-space: normal; }
+
+  .bhero__art {
+    border-left: 0;
+    border-top: 0;
+    height: clamp(250px, 78vw, 420px);
+  }
+  .bhero__art img { position: static; object-position: center 10%; }
+  .bhero__stamp { font-size: 13px; padding: 4px 8px 5px; }
+
+  .btape { grid-template-columns: 1fr 1fr 1fr; }
+
+  .bindex { padding: 34px 14px 52px; }
+  .bindex__head { margin-bottom: 22px; gap: 10px; }
+  .bindex__head h2 { font-size: 24px; }
+  .bindex__head p { font-size: 10px; letter-spacing: .1em; }
+
+  .entry {
+    grid-template-columns: 50px minmax(0, 1fr) auto;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .entry + .entry { margin-top: 16px; }
+  .entry__date { display: none; }
+  .entry__no { font-size: 16px; }
+  .entry__body { padding: 14px; gap: 3px; }
+  .entry__meta { font-size: 10px; letter-spacing: .1em; }
+  .entry__title { font-size: 18px; }
+  .entry__sub { font-size: 12px; line-height: 1.5; }
+  .entry__thumb { padding: 8px; }
+  .entry__thumb img { width: 104px; height: auto; }
+
+  .bpager { gap: 20px; }
+  .bpager .is-current { width: 36px; height: 36px; }
+
+  .bfoot { padding: 24px 0 40px; }
+  .bfoot__inner { flex-direction: column; gap: 12px; }
+  .bfoot__col { width: 100%; font-size: 12px; }
+  .bfoot__meta { font-size: 11px; letter-spacing: .06em; padding-right: 92px; }
+}
+
+/* ---------- 11. 无障碍 ----------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .line > span { animation: none; transform: none; }
+  .entry,
+  .entry__no,
+  .spine__bar i,
+  .bprogress i { transition: none; }
+  .entry:hover,
+  .entry:focus-visible { transform: none; }
+}
+
+/* =====================================================================
+   12. 个人标识：选区 / 滚动条 / 看板娘
+   ---------------------------------------------------------------------
+   B 版重构时漏掉的三样东西。它们不是装饰，是这个站「手感」的一部分：
+   选中文字是薄荷色而不是系统蓝，滚动条是一根有黑边的薄荷棒，
+   右下角永远蹲着两个弹簧小人。
+   ===================================================================== */
+
+::selection { background: var(--mint); color: var(--ink); }
+
+::-webkit-scrollbar {
+  width: 17px;
+  height: 17px;
+  background: var(--paper);
+  border-left: var(--rule);          /* 右边留一道黑线，和书脊呼应 */
+}
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb {
+  background: var(--mint);
+  border: var(--rule);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+
+/* Firefox 只认标准属性；用 selector() 探测，避免 Chrome 因此丢掉上面那套带边框的样式 */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-color: var(--mint) var(--paper); }
+}
+
+#sakana-widget {
+  position: fixed;
+  right: 20px;
+  bottom: 1px;
+  z-index: 90;
+}
+
+/* =====================================================================
+   13. 文章页
+   ---------------------------------------------------------------------
+   版面顺序：报头式标题 → 满幅封面 → 正文（右栏目次） → 结束行
+   正文列宽 660px（约 36 字/行），行高 1.95，段落不用首行缩进，
+   首字下沉用宋体，和「呐喊用黑体、叙述用宋体」的分工一致。
+   ===================================================================== */
+
+.bpost {
+  background: var(--leaf);
+  padding-bottom: clamp(48px, 5vw, 88px);
+}
+
+.bpost__mast {
+  padding: clamp(30px, 3.6vw, 58px) var(--pad-x) clamp(22px, 2.6vw, 42px);
+}
+/* 眉标 / 标题 / 落款与正文共用同一栏宽、同一条左边界。
+   之前标题是 940 的宽框，左边界比正文靠左一截，读起来是“没对齐”。 */
+/* 选择器要写到 .bpost__mast > 这一层，否则会被下面 .bpost__eyebrow{margin:0} 顶掉，
+   眉标就会贴在版心左边缘、和标题错开。 */
+.bpost__mast > .bpost__eyebrow,
+.bpost__mast > .bpost__title,
+.bpost__mast > .bpost__meta {
+  max-width: var(--read);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.bpost__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .24em;
+  color: var(--muted);
+}
+.bpost__eyebrow b {
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: .24em;
+}
+.bpost__eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgb(0 0 0 / 22%);
+}
+
+.bpost__title {
+  margin: clamp(14px, 1.6vw, 24px) auto 0;
+  font-family: var(--f-song);
+  font-weight: 700;
+  font-size: clamp(30px, 4.1vw, 60px);
+  line-height: 1.22;
+  letter-spacing: .01em;
+}
+
+.bpost__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 26px;
+  margin: clamp(16px, 1.6vw, 24px) auto 0;
+  padding-bottom: clamp(14px, 1.4vw, 20px);
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .16em;
+  color: #4a4a4a;
+}
+/* 关于页没有封面，落款留在报头末尾，用 3px 线收口 */
+.bpost__mast > .bpost__meta { border-bottom: var(--rule); }
+/* 文章页：细线把它和正文分开 */
+.bpost .bpost__mast > .bpost__meta { border-bottom: 1px solid rgb(0 0 0 / 18%); }
+.bpost__meta span { display: inline-flex; align-items: baseline; gap: 8px; }
+.bpost__meta i {
+  font-style: normal;
+  width: 8px;
+  height: 8px;
+  background: var(--mint);
+  border: 2px solid var(--ink);
+  transform: translateY(-1px);
+}
+
+/* 满幅封面：站在站头正下方，从书脊一直顶到窗口右边。
+   不写高度、不写 object-fit —— 图按原始宽高比把自己撑开，
+   宽多少高多少全由图片本身决定，烤在画面里的标题才不会被裁偏。 */
+.bpost__cover {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  background: var(--wash);
+  border-bottom: var(--rule);
+  overflow: hidden;
+  /* 封面里印着标题时，用这两个变量把画面推到标题正中：
+     --cover-zoom 放大多少，--cover-shift 左移多少（都相对栏宽）。
+     默认原样铺满，不放大也不裁切。 */
+  --cover-zoom: 100%;
+  --cover-shift: 0%;
+}
+.bpost__cover img {
+  display: block;
+  width: var(--cover-zoom);
+  max-width: none;       /* 不加这句会被全局 img{max-width:100%} 压回原宽 */
+  margin-left: var(--cover-shift);
+  height: auto;          /* 原始比例，绝不拉伸 */
+}
+.bpost__cover figcaption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 6px 14px 7px;
+  background: var(--paper);
+  border-top: var(--rule);
+  border-right: var(--rule);
+  font-family: var(--f-song);
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: #3a3a3a;
+}
+
+/* 正文 + 目次 */
+.bpost__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--read)) minmax(0, 1fr);
+  align-items: start;
+  padding: clamp(34px, 3.8vw, 62px) var(--pad-x) 0;
+}
+
+/* 右栏目次：贴着正文顶端，滚动时跟着走 */
+.btoc {
+  position: sticky;
+  top: calc(var(--header) + 26px);
+  justify-self: start;
+  width: 100%;
+  max-width: 210px;
+  padding-left: 40px;
+}
+.btoc__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 9px;
+  border-bottom: var(--rule);
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .2em;
+}
+.btoc__head span {
+  font-family: var(--f-body);
+  font-size: 9px;
+  letter-spacing: .22em;
+  color: var(--muted);
+}
+.btoc ol { margin: 10px 0 0; padding: 0; list-style: none; }
+.btoc a {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 4px;
+  padding: 5px 0 5px 9px;
+  border-left: 3px solid transparent;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #666;
+  text-decoration: none;
+  transition: color .15s linear, border-color .15s linear;
+}
+.btoc a em {
+  font-family: var(--f-disp);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: .04em;
+  color: #9a9a9a;
+}
+.btoc a:hover { color: var(--ink); }
+.btoc a:hover em { color: var(--ink); }
+.btoc a.is-on {
+  border-left-color: var(--mint);
+  color: var(--ink);
+}
+.btoc a.is-on em { color: var(--ink); }
+
+/* ---------- 14. 正文排版 -------------------------------------------- */
+.bprose {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.95;
+  letter-spacing: .02em;
+  color: #111;
+}
+
+.bprose > p {
+  margin: 1.3em 0 0;
+}
+.bprose > p:first-of-type { margin-top: 0; }
+
+/* 首字下沉：宋体大字压三行，黑体正文让位 */
+.bprose > p.is-lede::first-letter {
+  float: left;
+  margin: .04em .14em 0 0;
+  font-family: var(--f-song);
+  font-size: 3.15em;
+  line-height: .9;
+}
+
+.bprose h2 {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 2.3em 0 .1em;
+  padding-top: .1em;
+  font-family: var(--f-song);
+  font-weight: 700;
+  font-size: clamp(20px, 1.9vw, 26px);
+  line-height: 1.45;
+  letter-spacing: .01em;
+  scroll-margin-top: calc(var(--header) + 24px);
+}
+.bprose h2::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  background: var(--mint);
+  border: 2px solid var(--ink);
+  transform: translateY(-2px);
+}
+
+.bprose h3 {
+  margin: 1.9em 0 .1em;
+  font-family: var(--f-body);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.bprose strong { font-weight: 700; }
+.bprose em, .bprose i { font-style: italic; }
+
+.bprose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(0 0 0 / 35%);
+  transition: color .15s linear, text-decoration-color .15s linear;
+}
+.bprose a:hover { color: var(--blue); text-decoration-color: var(--blue); }
+
+.bprose blockquote {
+  margin: 1.8em 0;
+  padding: 4px 0 4px 20px;
+  border-left: 3px solid var(--mint);
+  font-family: var(--f-song);
+  font-size: 15.5px;
+  line-height: 1.9;
+  color: #333;
+}
+.bprose blockquote p { margin: .5em 0 0; }
+.bprose blockquote p:first-child { margin-top: 0; }
+
+.bprose ul, .bprose ol {
+  margin: 1.2em 0 0;
+  padding-left: 1.4em;
+}
+.bprose li { margin: .4em 0 0; }
+.bprose li::marker { color: var(--muted); }
+
+.bprose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.7em auto;
+  border: var(--line) solid var(--ink);
+}
+
+.bprose hr {
+  margin: 2.8em 0;
+  border: 0;
+  border-top: 1px solid rgb(0 0 0 / 18%);
+}
+.bprose hr.is-dotted { border-top-style: dotted; border-top-color: rgb(0 0 0 / 35%); }
+.bprose hr.is-tall { margin: 3.4em 0; }
+.bprose hr.is-tight { margin: 1.4em 0 1.2em; }
+
+.bprose .note {
+  margin: 2.4em 0 0;
+  font-family: var(--f-song);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+.bprose .sub-h {
+  margin: 1.8em 0 0;
+  font-family: var(--f-body);
+  font-size: 17px;
+  font-weight: 700;
+}
+.bprose ol.notes { padding-left: 1.2em; font-size: 14px; color: #333; }
+.bprose ol.notes li { margin: .7em 0 0; }
+.bprose ol.notes li:target { background: #e6fbfb; }
+.bprose ol.notes a { text-decoration: none; color: var(--blue); }
+
+/* 原站的「私货」遮罩：黑底黑字，悬停才现白字 */
+.bprose .hm, .bpost__meta .hm {
+  background: var(--ink);
+  transition: color .13s linear;
+}
+.bprose .hm:hover { color: #fff; }
+
+.bprose .qd { color: #3c5796; }
+.bprose ruby rt { font-size: 50%; }
+.bprose audio { max-width: 100%; }
+
+.bprose .comments {
+  margin-top: 3em;
+  padding-top: 1.6em;
+  border-top: 1px solid rgb(0 0 0 / 18%);
+}
+
+/* 结束行 */
+.bpost__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: min(var(--read), calc(100% - var(--pad-x) * 2));
+  margin: clamp(40px, 4vw, 64px) auto 0;
+  padding-top: 16px;
+  border-top: var(--rule);
+}
+.bpost__end a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-disp);
+  font-size: 15px;
+  letter-spacing: .06em;
+  text-decoration: none;
+  color: var(--ink);
+}
+.bpost__end a span {
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+.bpost__end a:hover span { color: var(--ink); }
+
+/* =====================================================================
+   15. 关于页
+   ===================================================================== */
+.babout__band {
+  position: relative;
+  margin: 0;
+  height: clamp(190px, 19vw, 270px);
+  background: var(--wash);
+  border-bottom: var(--rule);
+  overflow: hidden;
+}
+.babout__band img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right 8%;      /* 原图鸟头顶到了边缘，裁底不裁头 */
+}
+/* 左边那片空白天靠一行说明文字压住，不然像图挂了 */
+.babout__band figcaption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 7px 16px 8px;
+  background: var(--paper);
+  border-top: var(--rule);
+  border-right: var(--rule);
+  font-family: var(--f-song);
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: #3a3a3a;
+}
+.babout__band figcaption b {
+  font-weight: 400;
+  color: var(--ink);
+}
+.babout .bprose { font-size: 16.5px; }
+
+/* =====================================================================
+   16. 窄屏
+   ===================================================================== */
+@media (max-width: 1300px) {
+  .btoc { display: none; }
+}
+
+@media (max-width: 1100px) {
+  .bpost__body {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: clamp(28px, 3vw, 44px);
+  }
+  /* 单栏之后别再让正文拉满整屏——平板上一行五十多个字读不动 */
+  .bprose {
+    grid-column: 1;
+    width: 100%;
+    max-width: var(--read);
+    justify-self: center;
+    font-size: 16.5px;
+  }
+  .bpost__end { margin-left: auto; margin-right: auto; }
+}
+
+@media (max-width: 820px) {
+  .bpost__mast { padding: 24px var(--pad-x) 0; }
+  .bpost__title { font-size: clamp(26px, 8.4vw, 40px); line-height: 1.28; }
+  .bpost__meta {
+    gap: 6px 16px;
+    font-size: 11px;
+    letter-spacing: .1em;
+    padding-bottom: 12px;
+  }
+  /* 手机上皮带只有一百来像素高，说明条压在画面上会吃掉五分之一 —— 挪到图下面 */
+  .bpost__cover figcaption {
+    position: static;
+    width: 100%;
+    padding: 7px var(--pad-x) 8px;
+    background: var(--paper);
+    border-top: 0;
+    border-right: 0;
+    border-bottom: 0;          /* 底下就是封面那道 3px，别叠第二条 */
+    font-size: 10px;
+  }
+  .bpost__cover figcaption { font-size: 10px; padding: 5px 10px 6px; }
+
+  .bpost__body { padding: 26px var(--pad-x) 0; }
+  .bprose { font-size: 16px; line-height: 1.9; letter-spacing: .01em; }
+  .bprose > p.is-lede::first-letter { font-size: 2.9em; }
+  .bprose h2 { font-size: 19px; margin-top: 2em; }
+  .bprose img { margin: 1.4em 0; }
+  .bprose blockquote { padding-left: 14px; font-size: 15px; }
+
+  .bpost__end {
+    width: calc(100% - var(--pad-x) * 2);
+    margin: 36px auto 0;
+    padding-top: 14px;
+    gap: 10px;
+  }
+  .bpost__end a { font-size: 13px; }
+
+  .babout__band { height: 160px; }
+  .babout__band figcaption { font-size: 10px; padding: 5px 10px 6px; }
+  .babout__band img { object-position: right center; }
+
+  .bfoot__meta { padding-right: 92px; }   /* 给右下角看板娘让位 */
+}
+
+/* ---------- 17. 小补丁 ---------------------------------------------- */
+/* 文章页书脊：不放帖号，改放竖排农历——比一个编号更像“这一页的落款” */
+.spine__index em.spine__date {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--f-song);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: .18em;
+  color: var(--ink);
+}
+
+.bpost__body > .btoc { grid-column: 3; grid-row: 1; }
+
+.bpost__end-empty {
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+
+/* 兜底状态：动画结束/失效后，文字必须在最终位置 */
+.is-revealed .line > span {
+  animation: none;
+  transform: none;
+}
+
+/* =====================================================================
+   留言板（assets/js/comments.js 配套）
+   ===================================================================== */
+.cmt__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: var(--rule);
+  cursor: default;
+}
+.cmt__title {
+  margin: 0;
+  font-family: var(--f-disp);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: .06em;
+}
+.cmt__num {
+  margin-left: 6px;
+  font-family: var(--f-song);
+  font-size: 15px;
+  color: var(--muted);
+}
+.cmt__meta {
+  font-family: var(--f-song);
+  font-size: 13px;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+
+.cmt__list { display: flex; flex-direction: column; }
+.cmt__item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid rgb(0 0 0 / 12%);
+}
+.cmt__avatar {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: var(--rule);
+  background: hsl(var(--h, 200) 68% 88%);
+  font-family: var(--f-disp);
+  font-size: 20px;
+  line-height: 1;
+}
+.cmt__who {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cmt__nick {
+  font-family: var(--f-song);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+}
+.cmt__nick:hover { background: var(--mint); }
+.cmt__time {
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.cmt__text {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.85;
+  word-break: break-word;
+}
+.cmt__del {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid rgb(0 0 0 / 25%);
+  background: transparent;
+  font-family: var(--f-song);
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.cmt__del:hover { border-color: var(--ink); background: #ffd9d9; color: var(--ink); }
+
+.cmt__more {
+  display: block;
+  margin: 20px auto 0;
+  padding: 8px 22px;
+  border: var(--rule);
+  background: var(--paper);
+  font-family: var(--f-song);
+  font-size: 13px;
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+.cmt__more:hover { background: var(--mint); }
+
+.cmt__hint {
+  margin: 16px 0;
+  font-family: var(--f-song);
+  font-size: 14px;
+  color: var(--muted);
+}
+.cmt__hint.is-err { color: #b03a3a; }
+
+.cmt__form {
+  margin-top: 26px;
+  padding: 18px;
+  border: var(--rule);
+  background: var(--wash);
+}
+.cmt__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.cmt__form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--f-song);
+  font-size: 13px;
+  color: var(--muted);
+}
+.cmt__form input,
+.cmt__form textarea {
+  padding: 8px 10px;
+  border: 1px solid rgb(0 0 0 / 30%);
+  background: var(--paper);
+  font-family: var(--f-body);
+  font-size: 14px;
+  color: var(--ink);
+}
+.cmt__form input:focus,
+.cmt__form textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 var(--mint);
+}
+.cmt__area { margin-top: 12px; }
+.cmt__form textarea { min-height: 96px; resize: vertical; }
+.cmt__foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+.cmt__form button[type="submit"] {
+  padding: 9px 26px;
+  border: var(--rule);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--f-disp);
+  font-size: 15px;
+  letter-spacing: .14em;
+  cursor: pointer;
+}
+.cmt__form button[type="submit"]:hover { background: var(--blue); }
+.cmt__tip {
+  margin: 0;
+  font-family: var(--f-song);
+  font-size: 13px;
+  color: var(--muted);
+}
+.cmt__tip.is-err { color: #b03a3a; }
+
+@media (max-width: 640px) {
+  .cmt__row { grid-template-columns: 1fr; }
+  .cmt__title { font-size: 22px; }
+}

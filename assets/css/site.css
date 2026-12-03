@@ -1,0 +1,811 @@
+@charset "utf-8";
+/* =====================================================================
+   Ciallo⌒★  —  保真响应式重制版  ·  site.css
+   ---------------------------------------------------------------------
+   设计令牌集中在 :root，改一处即可换肤。
+   尺寸策略：≥1280px 使用与原站完全一致的像素值；
+             中等屏用容器单位等比缩放；手机端改为纵向堆叠。
+
+   目录
+   0. 字体
+   1. 令牌 / 重置
+   2. 页头（Ciallo⌒★ + 左侧竖框）
+   3. 首页 Hero（无奖竞猜）
+   4. 薄荷分段条
+   5. 文章列表卡片
+   6. 分页
+   7. 文章 / 关于页 · 正文排版
+   8. 页脚
+   9. 看板娘 / 滚动条 / 选区 / 无障碍
+  10. 响应式
+   ===================================================================== */
+
+/* ---------- 0. 字体 ------------------------------------------------- */
+/* 三套字体均已做子集化（只保留站内实际用到的字形），
+   体积从 23MB 压到 100KB 以内。新增文字后请重跑 tools/subset-fonts.py */
+@font-face {
+  font-family: "Ciallo-Display";           /* 字魂189号·星岩乐黑：标题专用 */
+  src: url("../fonts/xingyan.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ciallo-Hei";               /* SimHei / 黑体：正文 */
+  src: url("../fonts/simhei.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ciallo-UI";                /* AdobeHeitiStd：页脚小字 */
+  src: url("../fonts/adobe-heiti.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- 1. 令牌 / 重置 ------------------------------------------- */
+:root {
+  /* 色板 */
+  --ink:      #000;      /* 描边 / 正文 */
+  --paper:    #fff;      /* 首页底 */
+  --wash:     #f6fcfc;   /* 卡片浅底 / 文章页底 */
+  --mint:     #81d7d7;   /* 分段条 · 滚动条 · 选区 */
+  --blue:     #5889c9;   /* Hero 蓝面板 */
+  --footer:   #ddf4f4;   /* 页脚 */
+  --muted:    #626262;   /* 次要文字 */
+  --hover:    #d1d1d1;   /* 卡片 hover 描边 */
+
+  /* 线条 */
+  --line:     3px;
+  --rule:     var(--line) solid var(--ink);
+
+  /* 尺寸 */
+  --header:   83px;      /* 80 + 3 边框 */
+  --rail:     83px;      /* 左侧竖框 */
+  --hero:     1286px;
+  --card:     950px;
+  --gutter:   50px;
+
+  /* 字体栈 */
+  --f-body:    "Ciallo-Hei", "SimHei", "黑体", "Microsoft YaHei", sans-serif;
+  --f-ui:      "Ciallo-UI", "SimHei", "Microsoft YaHei", sans-serif;
+  --f-display: "Ciallo-Display", "Ciallo-Hei", "SimHei", sans-serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding-top: var(--header);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-weight: 700;                       /* 原站全站加粗，保留这个“壮”的质感 */
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 文章页 / 关于页：浅底 + 白卡片（与首页正好反过来） */
+body.is-page { background: var(--wash); }
+
+img { border: 0; }
+a { color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* 通用链接：灰 → hover 变黑加下划线 */
+.lj { color: var(--muted); text-decoration: none; }
+.lj:hover { color: var(--ink); text-decoration: underline; }
+
+/* 站内“私货”遮罩：默认黑底黑字看不见，hover 才亮出白字 */
+.hm {
+  background: var(--ink);
+  text-shadow: none;
+  transition: color .13s linear;
+}
+.hm:hover { color: #fff; }
+
+ruby rt { font-size: 50%; }
+
+/* ---------- 2. 页头 + 左侧竖框 ---------------------------------------- */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: 80px;
+  display: flex;
+  align-items: flex-start;
+  background: var(--paper);
+  border: var(--rule);
+}
+
+.site-header__logo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 80px;
+  height: 80px;
+  display: block;
+}
+.site-header__logo img { width: 100%; height: 100%; display: block; }
+
+.site-header__mark {
+  flex: 1;
+  text-align: center;
+  font-family: var(--f-display);
+  font-size: 55px;
+  line-height: normal;        /* 与原站一致：line-height:normal + 顶对齐 */
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* .frame 只包住 Hero + 正文，不包页脚：
+   竖框从页头下沿一直画到页脚上沿，高度随内容自适应，没有魔法数字。
+   页脚上方的 120px 留白放进 .frame 的 padding 里，竖框才能一路画到底，
+   否则绝对定位的 bottom:0 会停在留白上沿，露出一截悬空的“L”形拐角。 */
+.frame {
+  position: relative;
+  padding-bottom: 120px;
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 86px;
+  background: var(--paper);
+  border: var(--rule);
+  border-bottom: 0;          /* 不与页脚顶边重复描边 */
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---------- 3. 首页 Hero --------------------------------------------- */
+.hero {
+  background: var(--paper) url("../img/pattern.png") repeat;
+  padding-bottom: 77px;
+}
+
+.hero__inner {
+  width: min(var(--hero), calc(100vw - 190px));   /* 190 = 竖框 86×2 + 余量 */
+  margin: 0 auto;
+  height: 730px;
+  display: grid;
+  grid-template-columns: 580px 1fr;
+  border: var(--rule);
+  container-type: inline-size;            /* 让内部文字跟着 Hero 宽度等比缩放 */
+}
+
+.hero__art {
+  position: relative;
+  border-right: var(--rule);
+  overflow: hidden;
+  background: #eef7f7;
+}
+.hero__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero__panel {
+  position: relative;
+  background: var(--blue);
+  padding-top: 100px;
+}
+
+.hero__guess {
+  width: 360px;
+  margin: 0 auto;
+  font-family: var(--f-display);
+  font-size: 89px;
+  font-size: 6.92cqw;
+  line-height: normal;
+  color: #fff;
+  text-shadow: 1px 1px 10px #233750;
+}
+
+.hero__ask {
+  margin: 100px 0 0 100px;
+  margin: 7.78cqw 0 0 7.78cqw;
+  font-family: var(--f-display);
+  font-size: 62px;
+  font-size: 4.82cqw;
+  line-height: normal;
+  color: #fff;
+  text-shadow: 1px 1px 10px #233750;
+}
+
+.hero__cta {
+  margin: 240px 0 0 380px;
+  margin: 18.66cqw 0 0 29.55cqw;
+}
+.hero__cta img {
+  display: block;
+  width: 260px;
+  width: 20.22cqw;
+  height: auto;
+  transition: transform .18s ease;
+}
+.hero__cta img:hover { transform: translateX(4px); }
+.hero__cta p {
+  margin: 10px 0 0 72px;
+  font-size: 10px;
+  white-space: nowrap;
+  line-height: 1.4;
+  color: #fff;
+  text-shadow: 1px 1px 10px #233750;
+}
+
+/* ---------- 4. 薄荷分段条 -------------------------------------------- */
+.hero--band { padding-bottom: 0; }
+.hero--band .band {
+  width: var(--hero);
+  max-width: 100%;
+  height: 350px;
+  margin: 0 auto;
+  background: url("../img/about-hero.webp") center / cover no-repeat;
+  border-bottom: var(--rule);
+}
+
+.hero__tape {
+  width: min(var(--hero), calc(100vw - 190px));
+  margin: 0 auto;
+  height: 33px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: var(--rule);
+  border-top: 0;
+}
+.hero__tape i { background: var(--mint); border-right: var(--rule); }
+.hero__tape i:last-child { border-right: 0; }
+
+/* ---------- 5. 文章列表 ---------------------------------------------- */
+.posts {
+  width: var(--card);
+  max-width: calc(100% - 32px);
+  margin: 180px auto 0;
+  padding: var(--gutter) var(--gutter) 28px;
+  background: var(--wash);
+  border-radius: 40px;
+  box-shadow: 0 0 10px rgb(0 0 0 / 5%);
+}
+
+.posts__list {
+  display: grid;
+  grid-template-columns: repeat(2, 376px);
+  gap: 50px;
+  justify-content: start;
+}
+
+.post {
+  display: block;
+  padding: 10px;
+  border: var(--line) solid transparent;
+  border-radius: 20px;
+  text-decoration: none;
+  transition: border-color .15s ease;
+}
+.post:hover,
+.post:focus-visible { border-color: var(--hover); }
+
+.post__thumb {
+  position: relative;
+  aspect-ratio: 350 / 200;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 10px rgb(0 0 0 / 25%);
+  background: #223;
+}
+.post__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* 缩略图下半部压一层渐变：原站的白色标题常常正好落在画面浅色区，
+   白字压浅色等于消失。加这层暗角不改任何布局，只把文字托出来 */
+.post__thumb::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 72%;
+  background: linear-gradient(180deg, rgb(12 20 26 / 0) 0%, rgb(12 20 26 / 42%) 45%, rgb(12 20 26 / 66%) 100%);
+  pointer-events: none;
+}
+
+.post__meta {
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  bottom: 14px;
+  z-index: 1;                 /* 压在渐变之上 */
+}
+.post__date {
+  margin: 0 0 2px;
+  font-size: 10px;
+  line-height: normal;
+  color: #fff;
+  text-shadow: 1px 1px 1px rgb(0 0 0 / 15%);
+}
+.post__title {
+  margin: 0;
+  font-size: 20px;
+  line-height: normal;
+  color: #fff;
+  text-shadow: 1px 1px 1px rgb(0 0 0 / 15%);
+}
+.post__sub {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: normal;
+  color: var(--ink);
+  text-shadow: 1px 1px 1px rgb(0 0 0 / 15%);
+}
+
+/* 空位（文章数为奇数时，右列留白，与原站 2 列节奏一致） */
+.posts__list.is-single { grid-template-columns: 376px; }
+
+/* ---------- 6. 分页 -------------------------------------------------- */
+.pager {
+  display: flex;
+  justify-content: center;
+  gap: 100px;
+  margin-top: 60px;
+}
+.pager a,
+.pager span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 20px;
+  background: #e5e5e5;
+  color: #333;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 0 10px rgb(0 0 0 / 5%);
+  transition: background-color .15s ease;
+}
+.pager a:hover { background: #fff; }
+.pager .is-current { cursor: default; }
+
+/* ---------- 7. 文章 / 关于页 ----------------------------------------- */
+/* 全幅封面：只在文章页出现，紧贴页头 */
+.cover {
+  height: 410px;
+  background-color: #dfeaea;
+  background-size: cover;
+  background-position: center;
+  border-bottom: var(--rule);
+}
+
+/* 封面下方的留白：文章页 / 关于页统一 */
+.content { padding-top: 88px; }
+
+.paper {
+  width: var(--card);
+  max-width: calc(100% - 32px);
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgb(0 0 0 / 5%);
+  padding-bottom: 50px;
+}
+
+/* 文章头：日期 + 阅读数 */
+.post-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  padding-top: 20px;
+  font-size: 14px;
+}
+.post-head span { white-space: nowrap; }
+
+/* 正文里用深蓝标出的重点词 */
+.qd { color: #3c5796; }
+
+.prose {
+  padding: 0 50px;
+  font-size: 16px;
+}
+
+.prose p {
+  max-width: 850px;
+  margin: 20px auto 0;
+  font-family: var(--f-body);
+  line-height: 1.8;
+  letter-spacing: 2px;
+}
+
+.prose h2 {
+  max-width: 850px;
+  margin: 40px auto 0;
+  padding-left: 10px;
+  font-size: 20px;
+  line-height: 1.6;
+  border-left: 5px solid #4898ff;
+  scroll-margin-top: 110px;
+}
+
+.prose h3 {
+  max-width: 850px;
+  margin: 30px auto 0;
+  font-size: 18px;
+}
+
+.prose strong { font-weight: 700; }
+.prose i { font-style: italic; }
+
+.prose blockquote {
+  max-width: 850px;
+  margin: 30px auto;
+  padding: 14px 18px;
+  background: #dbf5f5;
+  border-left: 5px solid var(--mint);
+  border-radius: 5px;
+}
+.prose blockquote p { max-width: none; margin-top: 8px; letter-spacing: 1px; }
+
+.prose ul,
+.prose ol {
+  max-width: 810px;
+  margin: 20px auto 0;
+  padding-left: 45px;
+  line-height: 1.8;
+  letter-spacing: 2px;
+}
+.prose li { margin-top: 8px; }
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+}
+
+.prose hr {
+  width: 100%;
+  margin: 50px auto;
+  border: 0;
+  border-top: 1px solid #c9c9c9;
+}
+.prose hr.is-dotted { border-top: 1px dotted #8c8b8b; }
+.prose hr.is-tall { margin-top: 130px; }
+.prose hr.is-tight { margin-top: 25px; }
+/* 紧跟在日期行后面的那条线：原站靠浮动溢出把它顶到 628px 的位置 */
+.prose .post-head + hr { margin: 6px auto 50px; }
+
+/* 文章大标题（原站写在 <p> 里） */
+.prose .post-h1 {
+  max-width: 850px;
+  margin: 35px auto 0;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 1px;
+}
+
+/* 关于页：居中的大标题 + 更大的行距 */
+.prose--about h2 {
+  width: auto;
+  margin: 10px auto 0;
+  padding: 0 0 50px;
+  font-size: 30px;
+  text-align: center;
+  border-left: 0;
+}
+
+.prose .note { font-size: 20px; font-weight: 700; margin-top: 40px; }
+.prose .sub-h { font-size: 18px; font-weight: 700; margin-top: 35px; }
+
+.prose ol.notes { list-style: decimal; }
+.prose ol.notes li { scroll-margin-top: 110px; }
+.prose ol.notes li:target { background: #def; }
+
+/* 锚点跳转时给固定页头留位置 */
+.mul,
+[id] { scroll-margin-top: 110px; }
+.mul { display: inline-block; height: 0; }
+
+.comments {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 0 0 20px;
+}
+
+/* ---------- 8. 页脚 -------------------------------------------------- */
+.site-footer {
+  margin-top: 0;                     /* 留白交给 .frame 的 padding-bottom */
+  padding: 22px 0 24px;
+  background: var(--footer);
+  box-shadow: 0 0 10px rgb(0 0 0 / 5%);
+}
+
+.footer__inner {
+  width: var(--card);
+  max-width: calc(100% - 32px);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 56px;
+}
+
+.footer__col {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 0 0 auto;             /* 不许被压缩，否则文字会彼此压字 */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.footer__col li { margin: 0; }
+
+.footer__label,
+.footer__col li:first-child {
+  font-family: var(--f-ui);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.footer__col a,
+.footer__col span {
+  font-family: var(--f-ui);
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.footer__col a:hover { color: var(--ink); text-decoration: underline; }
+
+.footer__meta {
+  width: var(--card);
+  max-width: calc(100% - 32px);
+  margin: 16px auto 0;
+  font-size: 13px;
+  line-height: normal;
+  letter-spacing: 2px;
+}
+.footer__meta a { color: var(--muted); text-decoration: none; }
+.footer__meta a:hover { color: var(--ink); text-decoration: underline; }
+
+/* ---------- 9. 看板娘 / 滚动条 / 选区 --------------------------------- */
+#sakana-widget {
+  position: fixed;
+  right: 20px;
+  bottom: 1px;
+  z-index: 999;
+}
+
+::-webkit-scrollbar {
+  width: 17px;
+  height: 17px;
+  background: #fff;
+  border-left: var(--rule);
+  border-right: var(--rule);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--mint);
+  border: var(--rule);
+}
+
+::selection { background: var(--mint); }
+
+/* Firefox 用标准属性，效果一致 */
+@supports (scrollbar-color: auto) {
+  html { scrollbar-color: var(--mint) #fff; }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ---------- 10. 响应式 ----------------------------------------------- */
+
+/* 1470 以下 Hero 开始收缩：
+   箭头按钮原来的 29.55cqw 是相对整个 Hero 算的，面板一窄就会顶出蓝框，
+   这里改成相对面板定位（37% 宽 + 右侧 8.96%），与原站位置等价且永不溢出 */
+@media (max-width: 1470px) {
+  .hero__art img { object-position: center 12%; }  /* 变扁后别把鸟头裁掉 */
+  .hero__cta {
+    margin: 18.66cqw 8.96% 0 auto;
+    width: 37%;
+  }
+  .hero__cta img { width: 100%; }
+  .hero__cta p { margin-left: 27.7%; }
+}
+
+/* 1280 ~ 1440：Hero 不再吃满 1286，改为随视口缩放 */
+@media (max-width: 1330px) {
+  .hero__inner { height: auto; aspect-ratio: 1286 / 730; }
+  .hero { padding-bottom: 60px; }
+  .posts { margin-top: clamp(60px, 12vw, 180px); }
+  .posts__list { grid-template-columns: repeat(2, minmax(0, 376px)); justify-content: space-between; gap: 50px 24px; }
+  .posts__list.is-single { grid-template-columns: minmax(0, 376px); }
+}
+
+/* 平板：86px 脊柱太占地方，换成页身两侧通栏描边（和手机同一套） */
+@media (max-width: 1100px) {
+  :root { --gutter: 32px; }
+  .frame::before {
+    left: 0;
+    right: 0;
+    width: auto;
+    background: transparent;
+    border: var(--rule);
+    border-top: 0;
+    border-bottom: 0;
+  }
+  .hero__inner,
+  .hero__tape { width: calc(100% - 48px); }
+  .posts__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; }
+  .posts__list.is-single { grid-template-columns: minmax(0, 1fr); }
+  .post__title { font-size: 17px; }
+  .post__sub { font-size: 13px; }
+  .pager { gap: 48px; }
+}
+
+/* 821 ~ 1100：左图改按比例，避免 580px 固定宽度把蓝面板挤成一条 */
+@media (min-width: 821px) and (max-width: 1100px) {
+  .hero__inner { grid-template-columns: 44% 1fr; }
+  .hero__guess { width: auto; margin: 0 16px; font-size: 5.4cqw; }
+  .hero__ask { margin: 5cqw 0 0 6cqw; font-size: 3.7cqw; }
+  .hero__cta { margin-top: 10cqw; }
+}
+
+/* 手机：不是把桌面压扁，而是换一套「掌上画框」——
+   3px 黑描边、薄荷分段条、贴边构图全部保留，
+   桌面端 86px 的左侧脊柱在窄屏没有生存空间，改成页身两侧的通栏竖线，
+   页面依旧是一张「被黑线框住的纸」，而不是一张漂浮的白卡。 */
+@media (max-width: 820px) {
+  :root { --header: 64px; }
+  body { font-size: 15px; }
+
+  /* 页头：与页身同宽同边 */
+  .site-header { height: 64px; }
+  .site-header__logo { width: 64px; height: 64px; }
+  .site-header__mark { font-size: 32px; }
+
+  .frame { padding-bottom: 56px; }
+  .frame::before {
+    display: block;
+    left: 0;
+    right: 0;
+    width: auto;
+    background: transparent;
+    border: var(--rule);
+    border-top: 0;          /* 顶边由固定页头的下边框接管，避免双线 */
+    border-bottom: 0;
+  }
+
+  /* Hero：贴边构图，黑线直接成为它的边框 */
+  .hero { padding-bottom: 0; }
+  .hero__inner {
+    width: 100%;
+    aspect-ratio: auto;
+    grid-template-columns: 1fr;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+  .hero__art {
+    border-right: 0;
+    border-bottom: var(--rule);
+    height: clamp(260px, 74vw, 430px);
+  }
+  .hero__art img { object-position: center 8%; }
+  .hero__panel { padding: 34px 22px 44px; }
+  .hero__guess { width: auto; font-size: clamp(40px, 12.5vw, 62px); }
+  .hero__ask { margin: 18px 0 0; font-size: clamp(26px, 8vw, 42px); }
+  .hero__cta { width: auto; margin: 34px 0 0; }
+  .hero__cta img { width: min(210px, 58vw); }
+  .hero__cta p { margin: 8px 0 0; font-size: 10px; }
+
+  .hero__tape { width: 100%; height: 24px; border-left: 0; border-right: 0; }
+
+  /* 卡片：单列铺满，缩略图撑到 16:10，文字不再贴边 */
+  .posts {
+    width: calc(100% - 24px);
+    margin-top: 40px;
+    padding: 18px 14px 14px;
+    border-radius: 18px;
+  }
+  .posts__list,
+  .posts__list.is-single { grid-template-columns: 1fr; gap: 22px; }
+  @media (min-width: 621px) {
+    .posts__list,
+    .posts__list.is-single { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .post__title { font-size: 17px; }
+  }
+  .post { padding: 8px; }
+  .post__thumb { border-radius: 8px; }
+  .post__meta { left: 12px; right: 12px; bottom: 12px; }
+  .post__date { font-size: 11px; }
+  .post__title { font-size: 20px; }
+  .post__sub { margin-top: 12px; font-size: 14px; line-height: 1.5; }
+  .pager { gap: 28px; margin-top: 32px; }
+
+  /* 文章 / 关于页 */
+  .cover { height: clamp(210px, 58vw, 320px); }
+  /* 关于页的鸟带：原图 1280×350，鸟在最右侧，
+     手机端按 center 裁只会裁到一片白，必须靠右取景 */
+  .hero--band .band {
+    height: auto;
+    aspect-ratio: 1280 / 350;          /* 原图比例，不裁切 */
+    background-size: contain;
+    background-position: right center;
+    background-repeat: no-repeat;
+  }
+  .content { padding-top: 26px; }
+  .paper { max-width: calc(100% - 24px); padding-bottom: 30px; border-radius: 12px; }
+  .post-head { padding: 16px 18px 0; font-size: 12px; }
+  .prose { padding: 0 18px; }
+  .prose p { letter-spacing: 1px; line-height: 1.9; }
+  .prose h2 { padding-left: 8px; font-size: 18px; border-left-width: 4px; }
+  .prose .post-h1 { font-size: 21px; }
+  .prose ul,
+  .prose ol { padding-left: 24px; }
+  .prose hr { margin: 30px auto; }
+  .prose img { border-radius: 3px; }
+
+  /* 页脚：三组竖排，别再挤成一行叠字 */
+  .site-footer { padding: 22px 0 84px; }
+  .footer__inner {
+    width: calc(100% - 32px);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .footer__col { width: 100%; gap: 4px 12px; }
+  .footer__meta {
+    width: calc(100% - 32px);
+    margin-top: 18px;
+    padding-right: 96px;      /* 给看板娘让位，版权行不再被压 */
+    font-size: 12px;
+    letter-spacing: 1px;
+    line-height: 1.9;
+  }
+
+  #sakana-widget { transform: scale(.55); transform-origin: 100% 100%; right: 2px; bottom: 0; }
+}
+
+@media (max-width: 480px) {
+  .post__title { font-size: 18px; }
+  .pager { gap: 18px; }
+  .footer__col { font-size: 13px; }
+}
