@@ -421,7 +421,6 @@
           moreBtn.hidden = state.offset >= data.total;
           moreBtn.disabled = false;
         }
-        if (!more) focusHash();
       })
       .catch(function (e) {
         if (!more) {
@@ -432,19 +431,36 @@
       .then(function () {
         state.busy = false;
         if (moreBtn) moreBtn.disabled = false;
+        /* 放在 busy 归位之后再找锚点：翻页那一步要能真的发出去 */
+        if (!more) focusHash();
       });
+    return true;
   }
 
-  /* 从发布页跳过来时带 #m12：列表是异步画的，浏览器找不到锚点，
-     这里自己滚过去，并给那一则描个边，跟脚注牵引一个语言 */
+  /* 从首页那一帧或发布页跳过来时带 #m12：列表是异步画的，浏览器找不到锚点，
+     这里自己滚过去，并给那一则描个边，跟脚注牵引一个语言。
+     目标不在第一页时就继续翻，最多翻三页（60 条），翻不到就算了。 */
   var hashDone = false;
   function focusHash() {
     if (hashDone) return;
     hashDone = true;
     var h = String(location.hash || '').replace('#', '');
     if (!/^m\d+$/.test(h)) return;
-    var node = document.getElementById(h);
-    if (!node) return;
+
+    var tries = 0;
+    function seek() {
+      var node = document.getElementById(h);
+      if (node) return reveal(node);
+      if (tries++ >= 3) return;
+      if (!moreBtn || moreBtn.hidden) return;
+      Promise.resolve(load(true)).then(function () {
+        setTimeout(seek, 60);
+      });
+    }
+    seek();
+  }
+
+  function reveal(node) {
     /* 从首页那一帧点进来，就是想看这一条的全文：原文先摊开 */
     var btn = node.querySelector('[data-quote-more]');
     if (btn) toggleQuote(btn);
