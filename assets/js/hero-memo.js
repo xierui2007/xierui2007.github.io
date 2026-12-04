@@ -45,6 +45,8 @@
 
     /* 读书想法没有配图，但书封本身就是一张画，直接拿来做画面 */
     var cover = memo.image || ((memo.meta && memo.meta.cover) || '');
+    /* 图存在 Neon 里时 image 是「?action=asset&id=xxx」，得补上函数地址 */
+    if (cover && /^[?&]/.test(cover)) cover = api.replace(/\/+$/, '') + cover;
 
     if (cover) {
       img.src = cover;

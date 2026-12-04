@@ -197,6 +197,9 @@
         q.appendChild(more);
       }
       main.appendChild(q);
+    } else {
+      /* 整本书评常常没有摘录，只有一行书名的模块会头重脚轻，让它居中坐稳 */
+      wrap.className += ' is-plain';
     }
 
     wrap.appendChild(main);

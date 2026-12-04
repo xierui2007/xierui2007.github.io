@@ -80,6 +80,11 @@
   }
 
   function compress(file) {
+    /* GIF 不能进 canvas —— 一进就只剩第一帧。3MB 以内原样上传，动画保住；
+       超了才退回压缩（会变成静图，提示里能看到格式从 gif 变成 webp）。 */
+    var isGif = /gif/i.test(file.type || '') || /\.gif$/i.test(file.name || '');
+    if (isGif && file.size <= 3 * 1024 * 1024) return Promise.resolve(file);
+
     return loadImage(file).then(function (loaded) {
       var canvas = drawTo(loaded.img, 1600);
       return toBlob(canvas, 'image/webp', 0.82)
@@ -163,8 +168,10 @@
           previewFig.hidden = false;
           if (unpickBtn) unpickBtn.hidden = false;
           if (fileTipEl) {
-            fileTipEl.textContent = '原图 ' + kb(file.size) + ' → 压成 ' + kb(blob.size) +
-              '（' + (blob.type || 'webp').replace('image/', '') + '）';
+            var fmt = (blob.type || 'webp').replace('image/', '');
+            fileTipEl.textContent = blob === file
+              ? kb(file.size) + '（' + fmt + '，原样上传，动画保留）'
+              : '原图 ' + kb(file.size) + ' → 压成 ' + kb(blob.size) + '（' + fmt + '）';
           }
           setTip('');
         })

@@ -1992,6 +1992,8 @@ a.bmemo__cov:hover {
   background: #fff;
 }
 .bmemo__bmain { flex: 1 1 auto; min-width: 0; }
+/* 没有原文摘录（整本书评居多）：右侧只有一行书名，让它垂直居中 */
+.bmemo__book.is-plain { align-items: center; }
 
 .bmemo__bline {
   display: flex;
