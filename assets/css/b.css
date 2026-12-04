@@ -394,7 +394,8 @@ a { color: inherit; }
   min-width: 0;
 }
 /* 图片绝对定位，否则它的天然高度会把整行撑破首屏 */
-.bhero__art img {
+/* 只作用于首屏那张大图：否则相片卡里的缩略图也会被绝对定位撑满整块插画 */
+.bhero__art > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -431,6 +432,111 @@ a { color: inherit; }
   font-family: var(--f-song);
   font-size: 12px;
   letter-spacing: .3em;
+}
+
+/* 随笔入口：把“随机一帧”做成一张贴在插画上的相片。
+   白纸边框 + 硬投影 + 微旋，与 NO.11 印章、蓝色小票同一套贴纸语言。 */
+.bhero__memo {
+  position: absolute;
+  left: clamp(20px, 2.6vw, 42px);
+  bottom: clamp(30px, 4vw, 62px);
+  z-index: 2;
+  display: block;
+  width: clamp(130px, 12.2vw, 172px);
+  padding: 9px 9px 0;
+  background: var(--paper);
+  border: var(--line) solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(-3.2deg);
+  transform-origin: center;
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.bhero__memo[hidden] { display: none; }
+.bhero__memo:hover,
+.bhero__memo:focus-visible {
+  transform: rotate(0deg) translate(-2px, -5px);
+  box-shadow: 10px 11px 0 var(--ink);
+  outline: none;
+}
+.bhero__memo-pic {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--wash);
+  border: 1px solid rgb(0 0 0 / 16%);
+}
+.bhero__memo-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 那一则没配图时，用一小段正文代替画面 */
+.bhero__memo-txt {
+  display: block;
+  height: 100%;
+  padding: 12px 11px;
+  font-family: var(--f-song);
+  font-size: 12px;
+  line-height: 1.85;
+  letter-spacing: .02em;
+  color: #2b2b2b;
+  overflow: hidden;
+}
+/* 上面写了 display:block，会把 [hidden] 的默认隐藏顶掉 */
+.bhero__memo-pic img[hidden],
+.bhero__memo-txt[hidden] { display: none; }
+/* 空态：留白的相框，字放正中间，像一张还没装照片的拍立得 */
+.bhero__memo.is-empty .bhero__memo-cap { justify-content: flex-end; }
+.bhero__memo.is-empty .bhero__memo-txt {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: .18em;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.bhero__memo-cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 1px 9px;
+  font-family: var(--f-song);
+  font-size: 11.5px;
+  letter-spacing: .07em;
+  color: #3a3a3a;
+}
+.bhero__memo-cap b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.bhero__memo-cap i {
+  font-style: normal;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+.bhero__memo:hover .bhero__memo-cap i { color: var(--ink); }
+
+/* 底栏的那个文字入口：一直在这儿，相片卡没抽到东西时也能进 */
+.bhero__memo-link {
+  color: #4a4a4a;
+  text-decoration: none;
+  border-bottom: 1px solid rgb(0 0 0 / 26%);
+  padding-bottom: 1px;
+  white-space: nowrap;
+  transition: color .18s var(--ease), border-color .18s var(--ease);
+}
+.bhero__memo-link b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.bhero__memo-link:hover {
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 /* ---------- 5. 薄荷分段条（薄版）----------------------------------- */
@@ -753,7 +859,15 @@ a { color: inherit; }
     border-top: 0;
     height: clamp(250px, 78vw, 420px);
   }
-  .bhero__art img { position: static; object-position: center 10%; }
+  .bhero__art > img { position: static; object-position: center 10%; }
+  .bhero__memo {
+    width: 116px;
+    padding: 7px 7px 0;
+    transform: rotate(-2.4deg);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .bhero__memo-cap { font-size: 10px; padding: 6px 1px 7px; }
+  .bhero__memo-txt { font-size: 10.5px; line-height: 1.7; padding: 8px 8px; }
   .bhero__stamp { font-size: 13px; padding: 4px 8px 5px; }
 
   .btape { grid-template-columns: 1fr 1fr 1fr; }
@@ -923,7 +1037,7 @@ a { color: inherit; }
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px 26px;
-  margin: clamp(16px, 1.6vw, 24px) auto 0;
+  margin: clamp(10px, 1vw, 14px) auto 0;
   padding-bottom: clamp(14px, 1.4vw, 20px);
   font-family: var(--f-song);
   font-size: 12px;

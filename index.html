@@ -86,6 +86,7 @@
 
       <div class="bhero__foot">
         <span>3 帖 · 2023—2024</span>
+        <a class="bhero__memo-link" href="memos.html">随笔 <b data-hero-count>—</b> 则</a>
         <span class="bhero__scroll">SCROLL ↓</span>
       </div>
 
@@ -95,6 +96,21 @@
       <img src="assets/img/hero-bird.webp" width="751" height="940" fetchpriority="high"
            alt="一只蓝色的小鸟从碎裂的白蛋壳中飞起，羽毛与冰块一同散落——《琉璃之鸟》">
       <span class="bhero__stamp">NO.11</span>
+
+      <a class="bhero__memo" data-hero-memo hidden
+         href="memos.html"
+         data-api="https://netlify-starter-jysx.netlify.app/.netlify/functions/comment"
+         aria-label="随便看一则随笔">
+        <span class="bhero__memo-pic">
+          <img alt="" data-hero-img decoding="async">
+          <span class="bhero__memo-txt" data-hero-txt hidden></span>
+        </span>
+        <span class="bhero__memo-cap">
+          <b data-hero-date>—</b>
+          <i>随笔 ↦</i>
+        </span>
+      </a>
+
       <figcaption>琉璃之鸟</figcaption>
     </figure>
 
@@ -197,6 +213,7 @@
 <script src="assets/vendor/sakana.min.js" defer></script>
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/b.js" defer></script>
+<script src="assets/js/hero-memo.js" defer></script>
 <script src="assets/js/comments.js" defer></script>
 </body>
 </html>
