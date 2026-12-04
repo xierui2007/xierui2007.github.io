@@ -1,11 +1,12 @@
 name: 同步微信读书想法
 
-# 每天北京时间 09:10 拉一次；也可以在 Actions 页面手动点。
+# 每 6 小时拉一次（北京时间 09:10 / 15:10 / 21:10 / 03:10），
+# 也可以在 Actions 页面手动点一下立刻跑。
 # 新想法插入、改过的想法就地更新、在微信读书里删掉的想法会对账撤下。
 # 需要两个 Secrets：WEREAD_API_KEY（wrk- 开头）与 ADMIN_TOKEN（随笔发布口令）。
 on:
   schedule:
-    - cron: '10 1 * * *'
+    - cron: '10 1,7,13,19 * * *'
   workflow_dispatch:
 
 jobs:
