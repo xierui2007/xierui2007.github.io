@@ -117,35 +117,100 @@
       .trim();
   }
 
-  /* 微信读书的想法本身不知道出自哪本书，meta 里补上，否则读起来像断章 */
-  function fromLine(m) {
+  /* 原文摘录先露面一小段，够判断「这条值不值得点开」就行；
+     数字算的是含省略号一共 36 个字符，不是再加一个省略号 */
+  var QUOTE_MAX = 36;
+  function clipQuote(text) {
+    var arr = Array.from(String(text));
+    if (arr.length <= QUOTE_MAX) return { short: String(text), cut: false };
+    return { short: arr.slice(0, QUOTE_MAX - 1).join('') + '…', cut: true };
+  }
+
+  /* 一条微信读书的随笔，长这样：
+       书封 │ 《都柏林人》 [爱尔兰]詹姆斯·乔伊斯 · 一小朵云
+            │ “他认为，忧郁是他气质的主调……”
+     书封、书籍信息、原文三样合成一个模块；原文超过 36 字只露前半截，
+     点「展开」或者从首页那一帧跳进来（#m12）时再摊开全部。 */
+  function bookBlock(m) {
     var meta = m.meta || {};
     if (!meta.book) return null;
-    var p = el('p', 'bmemo__from');
+
+    var wrap = el('div', 'bmemo__book');
     var name = cleanTitle(meta.book) || meta.book;
     var label = /^《/.test(name) ? name : '《' + name + '》';
 
+    /* 书封：点一下去微信读书那本书的页面 */
+    var cov = el(meta.link ? 'a' : 'div', 'bmemo__cov');
     if (meta.link) {
-      var a = el('a', 'bmemo__book', label);
+      cov.href = meta.link;
+      cov.target = '_blank';
+      cov.rel = 'noopener';
+    }
+    if (meta.cover) {
+      var img = document.createElement('img');
+      img.src = meta.cover;
+      img.alt = label + '的封面';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      cov.appendChild(img);
+    } else {
+      cov.appendChild(el('span', 'bmemo__cov-fb', Array.from(name)[0] || '书'));
+    }
+    wrap.appendChild(cov);
+
+    var main = el('div', 'bmemo__bmain');
+
+    var line = el('p', 'bmemo__bline');
+    if (meta.link) {
+      var a = el('a', 'bmemo__btitle', label);
       a.href = meta.link;
       a.target = '_blank';
       a.rel = 'noopener';
-      p.appendChild(a);
+      line.appendChild(a);
     } else {
-      p.appendChild(el('span', 'bmemo__book', label));
+      line.appendChild(el('span', 'bmemo__btitle', label));
     }
-
     if (meta.author) {
-      p.appendChild(el('span', 'bmemo__author', String(meta.author).replace(/\s*[(（].*$/, '')));
+      line.appendChild(el('span', 'bmemo__bauthor',
+        String(meta.author).replace(/\s*[(（].*$/, '')));
     }
     if (meta.kind === 'review') {
-      p.appendChild(el('span', 'bmemo__kind', '整本书评'));
+      line.appendChild(el('span', 'bmemo__bkind', '整本书评'));
     } else if (meta.chapter && meta.chapter !== '正文') {
       /* 微信读书给整本点评的章节名常是「正文」，这种没有信息量的就不写 */
-      p.appendChild(el('span', 'bmemo__kind', meta.chapter));
+      line.appendChild(el('span', 'bmemo__bkind', String(meta.chapter)));
+    }
+    main.appendChild(line);
+
+    var raw = String(meta.abstract || '').replace(/\s+/g, ' ').trim();
+    if (raw) {
+      var q = el('blockquote', 'bmemo__quote');
+      var c = clipQuote(raw);
+      var t = el('span', 'bmemo__qtext', c.short);
+      t._full = raw;
+      t._short = c.short;
+      q.appendChild(t);
+      if (c.cut) {
+        var more = el('button', 'bmemo__qmore', '展开全文');
+        more.type = 'button';
+        more.setAttribute('data-quote-more', '');
+        q.appendChild(more);
+      }
+      main.appendChild(q);
     }
 
-    return p;
+    wrap.appendChild(main);
+    return wrap;
+  }
+
+  function toggleQuote(btn) {
+    var q = btn.closest('.bmemo__quote');
+    if (!q) return;
+    var t = q.querySelector('.bmemo__qtext');
+    if (!t) return;
+    var open = q.classList.toggle('is-open');
+    t.textContent = open ? t._full : t._short;
+    btn.textContent = open ? '收起' : '展开全文';
   }
 
   /* ---------- 单条 ---------------------------------------------------- */
@@ -168,14 +233,14 @@
     head.appendChild(el('span', 'bmemo__id', '#' + m.id));
     art.appendChild(head);
 
+    var book = bookBlock(m);
+    if (book) art.appendChild(book);
+
     if (m.body) {
       var text = el('div', 'bmemo__text');
       text.appendChild(paras(m.body));
       art.appendChild(text);
     }
-
-    var from = fromLine(m);
-    if (from) art.appendChild(from);
 
     if (m.image) {
       var fig = el('figure', 'bmemo__fig');
@@ -377,6 +442,9 @@
     if (!/^m\d+$/.test(h)) return;
     var node = document.getElementById(h);
     if (!node) return;
+    /* 从首页那一帧点进来，就是想看这一条的全文：原文先摊开 */
+    var btn = node.querySelector('[data-quote-more]');
+    if (btn) toggleQuote(btn);
     node.classList.add('is-flash');
     var top = node.getBoundingClientRect().top + window.pageYOffset - 124;
     try {
@@ -418,6 +486,12 @@
 
   if (listEl) {
     listEl.addEventListener('click', function (e) {
+      var more = e.target.closest('[data-quote-more]');
+      if (more) {
+        e.preventDefault();
+        toggleQuote(more);
+        return;
+      }
       var img = e.target.closest('.bmemo__fig img');
       if (img) {
         e.preventDefault();
