@@ -599,17 +599,20 @@ a { color: inherit; }
   background: var(--paper);
 }
 
-/* ---------- 8. 页脚 ------------------------------------------------- */
+/* ---------- 8. 页脚 -------------------------------------------------
+   三栏改成「目录式」：小字标签在上、细线下压，条目竖排；
+   不再用「标签│条目」横排 —— 竖排没有对不齐的竖线，左边缘天然成一条直线。
+   底部元信息用一条更细的线隔开，访问量在左、版权在右，同一基线对齐。
+   ------------------------------------------------------------------- */
 .bfoot {
   background: var(--footer);
   border-top: var(--rule);
-  padding: 30px 0 34px;
+  padding: 34px 0 30px;
 }
 .bfoot__inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 14px 40px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px clamp(20px, 4vw, 56px);
   /* 居中，且与正文栏同宽 */
   width: min(var(--read), calc(100% - var(--pad-x) * 2));
   margin-inline: auto;
@@ -619,35 +622,71 @@ a { color: inherit; }
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 3px 12px;
   font-family: var(--f-song);
   font-size: 13px;
-  letter-spacing: .06em;
+  letter-spacing: .03em;
 }
 .bfoot__col li:first-child {
-  padding-right: 10px;
-  border-right: 1px solid rgb(0 0 0 / 35%);
-  margin-right: 2px;
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgb(0 0 0 / 20%);
+  font-size: 11px;
+  letter-spacing: .28em;
+  color: var(--muted);
 }
-.bfoot__col a { color: var(--muted); text-decoration: none; }
-.bfoot__col a:hover { color: var(--ink); text-decoration: underline; }
+.bfoot__col li + li { line-height: 2.05; }
+.bfoot__col a { color: #2b2b2b; text-decoration: none; }
+.bfoot__col a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
 .bfoot__col span { color: var(--muted); }
 
 .bfoot__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 32px;
   width: min(var(--read), calc(100% - var(--pad-x) * 2));
-  margin: 22px auto 0;
-  padding: 0;
+  margin: 24px auto 0;
+  padding: 13px 0 0;
+  border-top: 1px solid rgb(0 0 0 / 14%);
   font-family: var(--f-song);
   font-size: 12px;
-  letter-spacing: .12em;
+  letter-spacing: .06em;
   line-height: 1.9;
-  color: #2b2b2b;
+  color: #3a3a3a;
 }
-.bfoot__meta p { margin: 0; }
-.bfoot__meta a { text-decoration: none; border-bottom: 1px solid rgb(0 0 0 / 30%); }
+.bfoot__meta p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;   /* 数字等宽，位数变化不抖 */
+}
+.bfoot__meta [data-site-views] {
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.bfoot__meta .sep {
+  display: inline-block;
+  width: 1px;
+  height: .92em;
+  margin: 0 .55em;
+  background: rgb(0 0 0 / 26%);
+  color: transparent;    /* 盖掉字符本身，只留一根真正的细竖线 */
+  overflow: hidden;
+  vertical-align: -.08em;
+}
+.bfoot__meta a {
+  color: #3a3a3a;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(0 0 0 / 28%);
+  text-underline-offset: 2.5px;
+}
+.bfoot__meta a:hover { text-decoration-color: var(--ink); }
 
 /* ---------- 9. 中等宽度 --------------------------------------------- */
 @media (max-width: 1280px) {
@@ -736,10 +775,32 @@ a { color: inherit; }
   .bpager { gap: 20px; }
   .bpager .is-current { width: 36px; height: 36px; }
 
-  .bfoot { padding: 24px 0 40px; }
-  .bfoot__inner { flex-direction: column; gap: 12px; }
-  .bfoot__col { width: 100%; font-size: 12px; }
-  .bfoot__meta { font-size: 11px; letter-spacing: .06em; padding-right: 92px; }
+  .bfoot { padding: 26px 0 30px; }
+  .bfoot__inner { gap: 16px 14px; }
+  .bfoot__col { font-size: 12px; }
+  .bfoot__col li:first-child {
+    font-size: 10px;
+    letter-spacing: .2em;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+  }
+  .bfoot__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    font-size: 11px;
+    padding-right: 0;      /* 线仍与三栏等宽 */
+  }
+  .bfoot__meta p { padding-right: 92px; }   /* 只有文字给右下角看板娘让位 */
+  /* 窄屏放不下一行「版权 + 备案」，与其让它在“萌ICP备20241121”中间折两次，
+     不如让备案号整行掉下来，三行左对齐反而更齐 */
+  .bfoot__copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  .bfoot__copy .sep { display: none; }
+  .bfoot__copy a { flex: 0 0 100%; }
 }
 
 /* ---------- 11. 无障碍 ----------------------------------------------- */
