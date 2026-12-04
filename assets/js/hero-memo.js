@@ -40,7 +40,7 @@
     var txt = card.querySelector('[data-hero-txt]');
     var dateEl = card.querySelector('[data-hero-date]');
 
-    card.href = 'memos.html#' + memo.id;
+    card.href = 'memos.html#m' + memo.id;
     if (dateEl) dateEl.textContent = stamp(memo.createdAt);
 
     /* 读书想法没有配图，但书封本身就是一张画，直接拿来做画面 */

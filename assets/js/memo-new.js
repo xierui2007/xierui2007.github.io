@@ -248,7 +248,7 @@
         tagsEl.value = '';
         imageEl.value = '';
         clearPick(false);
-        setTip('已发布 #' + id + '　打开 memos.html#' + id + ' 查看', 'ok');
+        setTip('已发布 #' + id + '　打开 memos.html#m' + id + ' 查看', 'ok');
         loadRecent();
       })
       .catch(function (err) {

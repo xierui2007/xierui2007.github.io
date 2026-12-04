@@ -445,7 +445,9 @@
     if (hashDone) return;
     hashDone = true;
     var h = String(location.hash || '').replace('#', '');
-    if (!/^m\d+$/.test(h)) return;
+    /* 链接有时写成 #12 有时写成 #m12，两种都认 */
+    if (!/^m?\d+$/.test(h)) return;
+    if (h.charAt(0) !== 'm') h = 'm' + h;
 
     var tries = 0;
     function seek() {
