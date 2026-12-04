@@ -77,16 +77,21 @@
     card.hidden = false;
   }
 
-  fetch(api + '?action=random&t=' + Date.now(), { cache: 'no-store' })
-    .then(function (r) { return r.json(); })
-    .then(function (res) {
-      var data = (res && res.data) || null;
-      if (!data) return;
-      if (countEl) countEl.textContent = data.total || 0;
-      if (data.memo) paint(data.memo);
-      else paintEmpty();
-    })
-    .catch(function () {
-      /* 接口不可达：底栏那个链接仍然可用，不摆空框、不报错 */
-    });
+  /* 接口偶尔冷启动十秒不回，一次失败就整张卡不摆太亏，再试一次 */
+  function pull(left) {
+    fetch(api + '?action=random&t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        var data = (res && res.data) || null;
+        if (!data) return;
+        if (countEl) countEl.textContent = data.total || 0;
+        if (data.memo) paint(data.memo);
+        else paintEmpty();
+      })
+      .catch(function () {
+        /* 接口不可达：底栏那个链接仍然可用，不摆空框、不报错 */
+        if (left > 0) setTimeout(function () { pull(left - 1); }, 900);
+      });
+  }
+  pull(1);
 })();
