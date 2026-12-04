@@ -1,0 +1,25 @@
+name: 同步微信读书想法
+
+# 每天北京时间 09:10 拉一次；也可以在 Actions 页面手动点。
+# 只同步「想法/点评」，划线原文不取；重复的靠库里的 (source, ref) 唯一索引挡掉。
+on:
+  schedule:
+    - cron: '10 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 拉取并写入
+        env:
+          WEREAD_API_KEY: ${{ secrets.WEREAD_API_KEY }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: node tools/sync-weread.mjs

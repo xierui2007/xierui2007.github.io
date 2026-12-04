@@ -108,11 +108,53 @@
     return el('h2', 'bmemos__month', parts[0] + ' 年 ' + Number(parts[1]) + ' 月');
   }
 
+  /* 书名里常带着书店的推广语（「（罗翔推荐）」「【中国诺奖得主代表作】」），
+     放在出处里只会显得吵，统一削掉；已经自带书名号的就不再套一层。 */
+  function cleanTitle(t) {
+    return String(t || '')
+      .replace(/[（(][^（）()]*[）)]\s*$/g, '')
+      .replace(/【[^】]*】/g, '')
+      .trim();
+  }
+
+  /* 微信读书的想法本身不知道出自哪本书，meta 里补上，否则读起来像断章 */
+  function fromLine(m) {
+    var meta = m.meta || {};
+    if (!meta.book) return null;
+    var p = el('p', 'bmemo__from');
+    var name = cleanTitle(meta.book) || meta.book;
+    var label = /^《/.test(name) ? name : '《' + name + '》';
+
+    if (meta.link) {
+      var a = el('a', 'bmemo__book', label);
+      a.href = meta.link;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      p.appendChild(a);
+    } else {
+      p.appendChild(el('span', 'bmemo__book', label));
+    }
+
+    if (meta.author) {
+      p.appendChild(el('span', 'bmemo__author', String(meta.author).replace(/\s*[(（].*$/, '')));
+    }
+    if (meta.kind === 'review') {
+      p.appendChild(el('span', 'bmemo__kind', '整本书评'));
+    } else if (meta.chapter && meta.chapter !== '正文') {
+      /* 微信读书给整本点评的章节名常是「正文」，这种没有信息量的就不写 */
+      p.appendChild(el('span', 'bmemo__kind', meta.chapter));
+    }
+
+    return p;
+  }
+
   /* ---------- 单条 ---------------------------------------------------- */
-  function item(m) {
+  function item(m, cont) {
     var d = fmt(m.createdAt);
     var art = el('article', 'bmemo');
     art.id = 'm' + m.id;
+
+    if (cont) art.classList.add('is-cont');   /* 同一天的第二条起，不再重复日期 */
 
     var head = el('div', 'bmemo__head');
     head.appendChild(el('span', 'bmemo__stamp', d.day));
@@ -121,6 +163,8 @@
     when.appendChild(el('b', null, MONTHS[(d.month || 1) - 1] + ' · ' + d.weekday));
     when.appendChild(el('span', null, d.time));
     head.appendChild(when);
+
+    if (m.source === 'weread') head.appendChild(el('span', 'bmemo__src', '微信读书'));
     head.appendChild(el('span', 'bmemo__id', '#' + m.id));
     art.appendChild(head);
 
@@ -129,6 +173,9 @@
       text.appendChild(paras(m.body));
       art.appendChild(text);
     }
+
+    var from = fromLine(m);
+    if (from) art.appendChild(from);
 
     if (m.image) {
       var fig = el('figure', 'bmemo__fig');
@@ -142,7 +189,8 @@
     }
 
     var foot = el('div', 'bmemo__foot');
-    (m.tags || []).forEach(function (t) {
+    var tags = m.source === 'manual' ? (m.tags || []) : [];
+    tags.forEach(function (t) {
       var a = el('a', 'bmemo__tag', '#' + t);
       a.href = '?tag=' + encodeURIComponent(t);
       a.setAttribute('data-tag', t);
@@ -275,14 +323,20 @@
           return;
         }
 
+        /* 同一天连着几条时只在第一条上写日期，省得一天三张卡都印着同一个「26」 */
+        var lastYmd = more ? (state.lastYmd || '') : '';
         data.items.forEach(function (m) {
           var key = String(m.createdAt).slice(0, 7);
           if (key !== state.month) {
             state.month = key;
             listEl.appendChild(monthLabel(key));
+            lastYmd = '';
           }
-          listEl.appendChild(item(m));
+          var ymd = fmt(m.createdAt).ymd;
+          listEl.appendChild(item(m, ymd && ymd === lastYmd));
+          lastYmd = ymd;
         });
+        state.lastYmd = lastYmd;
 
         /* 第一次进来停在最新一则所在的月份，不用手动往回翻 */
         if (!more && !calTouched && !state.day && data.items.length) {

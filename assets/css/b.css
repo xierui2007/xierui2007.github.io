@@ -1951,6 +1951,53 @@ body.b--memos > .bfoot { flex: 0 0 auto; }
   transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
 }
 .bmemo:hover { border-color: rgb(0 0 0 / 30%); }
+/* 出处：微信读书的想法补一行「书名 作者 · 章节」，像引文的落款 */
+.bmemo__from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 10px;
+  margin: 11px 0 0;
+  font-family: var(--f-song);
+  font-size: 11.5px;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+.bmemo__from a {
+  color: #3a3a3a;
+  text-decoration: none;
+  border-bottom: 1px solid rgb(0 0 0 / 18%);
+  transition: color .18s var(--ease), border-color .18s var(--ease);
+}
+.bmemo__from a:hover { color: var(--ink); border-color: var(--ink); }
+.bmemo__kind { color: #a8a8a8; }
+
+/* 来源标：跟 #编号 一起靠右，字小到只当注脚 */
+.bmemo__src {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--f-song);
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+.bmemo__src::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  background: var(--mint);
+  border: 1px solid var(--ink);
+}
+
+/* 同一天的第二条起：日期戳留框不填字，只显示时刻 */
+.bmemo.is-cont .bmemo__stamp {
+  color: transparent;
+  background: transparent;
+  border-color: rgb(0 0 0 / 12%);
+}
+.bmemo.is-cont .bmemo__when b { display: none; }
+
 /* 从别处跳到某一则：描边加粗 + 硬投影，跟脚注牵引是同一套语言 */
 .bmemo:target,
 .bmemo.is-flash {

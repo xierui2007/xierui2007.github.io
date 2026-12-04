@@ -43,9 +43,13 @@
     card.href = 'memos.html#' + memo.id;
     if (dateEl) dateEl.textContent = stamp(memo.createdAt);
 
-    if (memo.image) {
-      img.src = memo.image;
-      img.alt = '随笔 #' + memo.id + ' 的配图';
+    /* 读书想法没有配图，但书封本身就是一张画，直接拿来做画面 */
+    var cover = memo.image || ((memo.meta && memo.meta.cover) || '');
+
+    if (cover) {
+      img.src = cover;
+      img.alt = (memo.meta && memo.meta.book) ? '《' + memo.meta.book + '》的封面'
+                                              : '随笔 #' + memo.id + ' 的配图';
     } else {
       var t = skim(memo.body);
       if (!t) return;                 /* 既没图也没字，不摆空卡 */
