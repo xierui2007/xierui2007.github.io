@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>发一则随笔</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#faf7f0">
+
+<link rel="preload" href="assets/fonts/songti.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/img/favicon.ico">
+<link rel="stylesheet" href="assets/css/b.css">
+</head>
+<body class="b bpub-page">
+
+<main class="bpub" id="main"
+      data-memo-form-page
+      data-api="https://netlify-starter-jysx.netlify.app/.netlify/functions/comment">
+
+  <header>
+    <p class="bpub__eyebrow"><b>发布</b><span>只有知道这个网址才进得来</span></p>
+    <h1>发一则随笔</h1>
+    <p class="bpub__hint">
+      <a href="memos.html">← 回随笔页</a><br>
+      口令和留言区的管理密码是同一个（在任意文章页连点「留言」五次可以改）。<br>
+      图片会先在浏览器里压成 webp、再提交进仓库，提交后大约 30–90 秒才能在页面上看到；<br>
+      暂时没有配置上传令牌的话，可以把图先传到别处，直接填链接。
+    </p>
+  </header>
+
+  <form class="bpub__form" data-memo-form>
+    <label>
+      <span>口令</span>
+      <input type="password" name="token" autocomplete="current-password" spellcheck="false" required>
+    </label>
+
+    <label>
+      <span>正文（换行会保留）</span>
+      <textarea name="body" rows="6" maxlength="4000" placeholder="一句话也行。想分段就空一行。"></textarea>
+    </label>
+
+    <label>
+      <span>标签（逗号或空格分开，最多 12 个）</span>
+      <input name="tags" maxlength="240" placeholder="鲜食, 日常, 读书">
+    </label>
+
+    <div class="bpub__row">
+      <label class="bpub__file">
+        <input type="file" accept="image/*" data-memo-file>
+        <span>选择图片</span>
+      </label>
+      <span class="bpub__filetip" data-memo-filetip>长边压到 1600px、约 200KB</span>
+    </div>
+
+    <label>
+      <span>或者直接填图片链接</span>
+      <input name="image" maxlength="300" placeholder="https://…（选了文件就以文件为准）">
+    </label>
+
+    <figure class="bpub__preview" data-memo-preview hidden><img alt="预览"></figure>
+
+    <div class="bpub__foot">
+      <button type="submit" data-memo-submit>发布</button>
+      <button type="button" class="is-ghost" data-memo-check>检查口令</button>
+      <p class="bpub__tip" data-memo-tip></p>
+    </div>
+  </form>
+
+  <section class="bpub__recent">
+    <h2>最近 8 则（可删）</h2>
+    <ol data-memo-recent>
+      <li><time>—</time><span>填好口令后这里会列出最近的随笔</span><span></span></li>
+    </ol>
+  </section>
+
+</main>
+
+<script src="assets/js/memo-new.js" defer></script>
+</body>
+</html>
