@@ -8,9 +8,29 @@
 
   var DEFAULT_API = 'https://netlify-starter-jysx.netlify.app/.netlify/functions/comment';
   var root = document.getElementById('comments');
+  var API = ((root && root.getAttribute('data-api')) || DEFAULT_API).replace(/\/+$/, '');
+
+  /* ---- 全站总访问量 ----------------------------------------------------
+     放在 #comments 判断之前：首页没有留言板，但页脚也要计数。
+     数值存在 blog_pageview 的 __site__ 这一行里，初次上线时由 seed 接口
+     写入了旧的不蒜子读数（1301），所以是从原来的数字接着往上走。 */
+  (function () {
+    var els = document.querySelectorAll('[data-site-views]');
+    if (!els.length || location.protocol === 'file:') return;
+    var paint = function (n) {
+      for (var i = 0; i < els.length; i++) els[i].textContent = String(n);
+    };
+    fetch(API + '?action=siteview', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    }).then(function (r) { return r.json(); })
+      .then(function (res) { if (res && res.errno === 0) paint(res.data.views); })
+      .catch(function () { /* 接口抽风时保留 HTML 里的兜底数字 */ });
+  })();
+
   if (!root) return;
 
-  var API = (root.getAttribute('data-api') || DEFAULT_API).replace(/\/+$/, '');
   var listEl = root.querySelector('[data-cmt-list]');
   var formEl = root.querySelector('[data-cmt-form]');
   var countEl = root.querySelector('[data-cmt-count]');
@@ -166,6 +186,7 @@
         if (!append && !(data.items || []).length) renderEmpty();
 
         ensureMore(listEl.querySelectorAll('.cmt__item').length, state.count);
+        renderAdminTools();
       })
       .catch(function (err) {
         if (!append) {
@@ -204,9 +225,48 @@
       if (res.errno !== 0) throw new Error(res.errmsg || '口令不对');
       state.token = t;
       try { localStorage.setItem('ciallo_cmt_token', t); } catch (e) {}
+      renderAdminTools();
       load(1, false);
     }).catch(function (err) { alert(err.message); });
   }
+
+  /* ---- 管理态：多出一个「改密码」 --------------------------------------
+     密码存在数据库里（sha256 加盐哈希），改完立刻生效，
+     不用再去 Netlify 改 ADMIN_TOKEN 环境变量。 */
+  function changePass() {
+    var next = prompt('设置新的管理密码（至少 6 位，建议纯字母数字）');
+    if (!next) return;
+    if (next.length < 6) { alert('太短了，至少 6 位'); return; }
+    if (prompt('再输一次，确认没打错') !== next) { alert('两次输入不一致，没改'); return; }
+
+    request('?action=setpass', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ old: state.token, next: next }),
+    }).then(function (res) {
+      if (res.errno !== 0) throw new Error(res.errmsg || '修改失败');
+      state.token = next;
+      try { localStorage.setItem('ciallo_cmt_token', next); } catch (e) {}
+      alert('密码已改好，下次用新的登录。');
+      load(1, false);
+    }).catch(function (err) { alert(err.message); });
+  }
+
+  function renderAdminTools() {
+    var headEl = root.querySelector('.cmt__head');
+    if (!headEl) return;
+    var old = headEl.querySelector('[data-cmt-pass]');
+    if (old) old.remove();
+    if (!state.token) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cmt__pass';
+    btn.setAttribute('data-cmt-pass', '');
+    btn.textContent = '改密码';
+    btn.addEventListener('click', changePass);
+    headEl.appendChild(btn);
+  }
+
 
   // 管理员入口：在评论区标题上连点 5 次
   var head = root.querySelector('.cmt__head');

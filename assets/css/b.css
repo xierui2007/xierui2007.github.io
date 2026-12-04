@@ -1076,6 +1076,10 @@ a { color: inherit; }
 .bprose hr.is-tall { margin: 3.4em 0; }
 .bprose hr.is-tight { margin: 1.4em 0 1.2em; }
 
+/* 正文与留言区之间只留一条实线：紧贴留言块的那根 hr 不再重复画
+   （留言块自己带 border-top，两者叠在一起会变成两条平行细线） */
+.bprose hr:has(+ .comments) { display: none; }
+
 .bprose .note {
   margin: 2.4em 0 0;
   font-family: var(--f-song);
@@ -1093,6 +1097,32 @@ a { color: inherit; }
 .bprose ol.notes li { margin: .7em 0 0; }
 .bprose ol.notes li:target { background: #e6fbfb; }
 .bprose ol.notes a { text-decoration: none; color: var(--blue); }
+
+/* ---- 注释与正文互跳 ----------------------------------------------------
+   页头是 position:fixed，锚点跳转默认会把目标顶到 y=0，正好被 96px 的报头
+   盖住。scroll-margin-top 让浏览器自己让开这段高度（JS 跳转也用同一个值）。 */
+.bprose h2[id],
+.bprose .note[id],
+.bprose li[id] { scroll-margin-top: calc(var(--header) + 40px); }
+
+/* 跳过去之后闪一下，告诉眼睛「到了，是这一条」 */
+@keyframes fn-flash {
+  0%, 14% { background-color: var(--mint); box-shadow: 0 0 0 4px var(--mint); }
+  55%     { background-color: rgb(129 215 215 / 40%); box-shadow: 0 0 0 4px rgb(129 215 215 / 40%); }
+  100%    { background-color: transparent; box-shadow: 0 0 0 4px transparent; }
+}
+.bprose .is-flash {
+  animation: fn-flash 1.7s cubic-bezier(.22, .61, .36, 1);
+  border-radius: 2px;
+}
+/* 正文里的 [1] 是个行内小标记，整行背景会很脏，只给字上色加光晕 */
+.bprose sup.is-flash { animation: none; background: none; box-shadow: none; }
+.bprose sup.is-flash a {
+  animation: fn-flash 1.7s cubic-bezier(.22, .61, .36, 1);
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+/* 注释条目整条高亮时不要因为 padding 变化而抖一下，保持原样 */
 
 /* 原站的「私货」遮罩：黑底黑字，悬停才现白字 */
 .bprose .hm, .bpost__meta .hm {
@@ -1281,8 +1311,8 @@ a { color: inherit; }
 .cmt__head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: flex-start;
+  gap: 14px;
   padding-bottom: 10px;
   border-bottom: var(--rule);
   cursor: default;
@@ -1301,11 +1331,27 @@ a { color: inherit; }
   color: var(--muted);
 }
 .cmt__meta {
+  margin-left: auto;
   font-family: var(--f-song);
   font-size: 13px;
   letter-spacing: .08em;
   color: var(--muted);
 }
+
+/* 管理态才出现的小按钮：改密码 */
+.cmt__pass {
+  align-self: center;
+  padding: 3px 10px 4px;
+  background: transparent;
+  border: 1px solid rgb(0 0 0 / 22%);
+  font-family: var(--f-song);
+  font-size: 12px;
+  letter-spacing: .08em;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .15s linear, border-color .15s linear, background-color .15s linear;
+}
+.cmt__pass:hover { border-color: var(--ink); color: var(--ink); background: var(--mint); }
 
 .cmt__list { display: flex; flex-direction: column; }
 .cmt__item {

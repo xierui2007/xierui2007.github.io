@@ -88,6 +88,100 @@
 })();
 
 /* =====================================================================
+   注释牵引
+   1) 正文里的 [n] 原本指向 href="#注释"，可那个标题压根没有 id，
+      所以点了没反应 —— 这里按序号改绑到第 n 条注释。
+   2) 页头是 fixed 的，锚点跳转会把目标顶进报头里，改成带偏移的滚动。
+   3) 跳过去之后高亮一下：从注释回正文时高亮那个 [n]，反之高亮整条注释。
+   ===================================================================== */
+(function () {
+  var prose = document.querySelector('.bprose');
+  if (!prose) return;
+
+  var head = document.querySelector('.bhead');
+  function offset() { return (head ? head.offsetHeight : 0) + 32; }
+
+  function flash(el) {
+    if (!el) return;
+    el.classList.remove('is-flash');
+    void el.offsetWidth;                 /* 强制重排，让动画能重复触发 */
+    el.classList.add('is-flash');
+    window.setTimeout(function () { el.classList.remove('is-flash'); }, 1900);
+  }
+
+  /* 注释区的标题：文章里是 <h2>注释</h2>，关于页是 <p class="note">注释</p> */
+  var noteHead = null;
+  [].slice.call(prose.querySelectorAll('h2, .note')).forEach(function (h) {
+    if (!noteHead && h.textContent.replace(/\s/g, '') === '注释') noteHead = h;
+  });
+
+  var items = [];
+  if (noteHead) {
+    if (!noteHead.id) noteHead.id = '注释';
+    var sib = noteHead.nextElementSibling;
+    while (sib && sib.tagName !== 'OL' && sib.tagName !== 'UL' && sib.tagName !== 'H2') {
+      sib = sib.nextElementSibling;
+    }
+    if (sib && (sib.tagName === 'OL' || sib.tagName === 'UL')) {
+      items = [].slice.call(sib.children);
+    }
+  }
+
+  items.forEach(function (li, i) {
+    if (!li.id) li.id = 'fn-' + (i + 1);
+    li.classList.add('fn-item');
+  });
+
+  /* 正文 [1] → 第 1 条注释 */
+  [].slice.call(prose.querySelectorAll('sup')).forEach(function (sup) {
+    var a = sup.querySelector('a[href^="#"]');
+    if (!a) return;
+    var m = (a.textContent || '').match(/\[(\d+)\]/);
+    if (!m) return;
+    var li = items[parseInt(m[1], 10) - 1];
+    if (!li) return;
+    a.setAttribute('href', '#' + li.id);
+    sup.classList.add('fn-ref');
+    sup.setAttribute('title', '跳到第 ' + m[1] + ' 条注释');
+  });
+
+  /* 从注释里的「↑」回正文时，真正该闪的是正文中那个 [n] */
+  function resolve(hash) {
+    var id;
+    try { id = decodeURIComponent(String(hash).replace(/^#/, '')); } catch (e) { id = String(hash).slice(1); }
+    if (!id) return null;
+    var el = document.getElementById(id);
+    if (!el) return null;
+    var sup = el.closest ? el.closest('sup') : null;
+    return { el: el, flash: sup || el };
+  }
+
+  function go(hash, instant) {
+    var t = resolve(hash);
+    if (!t) return false;
+    var top = t.el.getBoundingClientRect().top + window.pageYOffset - offset();
+    if (top < 0) top = 0;
+    window.scrollTo({ top: top, behavior: instant ? 'auto' : 'smooth' });
+    flash(t.flash);
+    try { history.replaceState(null, '', hash); } catch (e) {}
+    return true;
+  }
+
+  prose.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (!href || href === '#') return;
+    if (go(href, false)) e.preventDefault();
+  });
+
+  /* 别人直接带着 #注释 之类的链接进来，也要让开页头 */
+  if (location.hash) {
+    window.setTimeout(function () { go(location.hash, true); }, 300);
+  }
+})();
+
+/* =====================================================================
    兜底：首屏逐行揭示是「从隐藏到显示」的动画，
    万一动画因为任何原因没跑完（后台标签页、被插件拦、无头截图），
    900ms 后强制落到最终状态，不让文字留在画面外。
