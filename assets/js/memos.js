@@ -1,7 +1,7 @@
 /* =====================================================================
    Ciallo⌒★ · 随笔（碎片时间线）
    - 数据：blog_memo（Neon），接口和留言板是同一个 Function
-   - 页面里放 <div data-memo-page data-api="...">，本脚本自动接管
+   - 版面：左边月历 + 标签 + 搜索，右边卡片时间线
    - 不拼 HTML 字符串：全部 createElement + textContent，正文不会被当成标签
    ===================================================================== */
 (function () {
@@ -15,23 +15,41 @@
 
   var listEl = root.querySelector('[data-memo-list]');
   var tagsEl = root.querySelector('[data-memo-tags]');
+  var tagCountEl = root.querySelector('[data-memo-tagcount]');
   var totalEl = document.querySelector('[data-memo-total]');
   var moreBtn = root.querySelector('[data-memo-more]');
+  var searchForm = root.querySelector('[data-memo-search]');
+  var searchInput = searchForm ? searchForm.querySelector('input') : null;
+  var calGrid = root.querySelector('[data-cal-grid]');
+  var calLabel = root.querySelector('[data-cal-label]');
+  var calBack = root.querySelector('[data-cal-back]');
   var zoom = document.querySelector('[data-memo-zoom]');
   var zoomImg = zoom ? zoom.querySelector('img') : null;
 
   var LIMIT = 20;
-  var state = {
-    tag: '',
-    offset: 0,
-    total: 0,
-    month: '',
-    busy: false,
-  };
+  var MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月',
+    '七月', '八月', '九月', '十月', '十一月', '十二月'];
+  var WEEKS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  var state = { tag: '', day: '', q: '', offset: 0, total: 0, month: '', busy: false };
+  var days = {};                 /* 'YYYY-MM-DD' -> 条数 */
+  var cal = { y: 0, m: 0 };      /* 0 起的月份 */
+  var calTouched = false;        /* 用户自己翻过月份后，就不再自动跳到最新 */
 
   try {
-    state.tag = new URLSearchParams(location.search).get('tag') || '';
-  } catch (e) { state.tag = ''; }
+    var qs = new URLSearchParams(location.search);
+    state.tag = qs.get('tag') || '';
+    state.day = qs.get('day') || '';
+    state.q = qs.get('q') || '';
+    if (searchInput) searchInput.value = state.q;
+  } catch (e) { /* 老浏览器没有 URLSearchParams，就当没带参数 */ }
+
+  var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+
+  var now = new Date();
+  cal.y = now.getFullYear();
+  cal.m = now.getMonth();
+  var todayKey = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
 
   /* ---------- 小工具 -------------------------------------------------- */
   function el(tag, cls, text) {
@@ -41,16 +59,17 @@
     return n;
   }
 
-  var pad = function (n) { return n < 10 ? '0' + n : String(n); };
-
   function fmt(iso) {
     var d = new Date(iso);
-    if (!iso || isNaN(d.getTime())) return { day: '--', time: '', year: '', month: 0 };
+    if (!iso || isNaN(d.getTime())) {
+      return { day: '--', time: '', ymd: '', month: 0, weekday: '' };
+    }
     return {
       day: pad(d.getDate()),
       time: pad(d.getHours()) + ':' + pad(d.getMinutes()),
-      year: d.getFullYear(),
+      ymd: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()),
       month: d.getMonth() + 1,
+      weekday: WEEKS[d.getDay()],
     };
   }
 
@@ -95,27 +114,31 @@
     var art = el('article', 'bmemo');
     art.id = 'm' + m.id;
 
-    var side = el('div', 'bmemo__side');
-    side.appendChild(el('b', null, d.day));
-    side.appendChild(el('span', null, d.time));
+    var head = el('div', 'bmemo__head');
+    head.appendChild(el('span', 'bmemo__stamp', d.day));
 
-    var main = el('div', 'bmemo__main');
+    var when = el('span', 'bmemo__when');
+    when.appendChild(el('b', null, MONTHS[(d.month || 1) - 1] + ' · ' + d.weekday));
+    when.appendChild(el('span', null, d.time));
+    head.appendChild(when);
+    head.appendChild(el('span', 'bmemo__id', '#' + m.id));
+    art.appendChild(head);
 
     if (m.body) {
       var text = el('div', 'bmemo__text');
       text.appendChild(paras(m.body));
-      main.appendChild(text);
+      art.appendChild(text);
     }
 
     if (m.image) {
       var fig = el('figure', 'bmemo__fig');
       var img = document.createElement('img');
-      img.src = m.image;
+      img.src = /^[?&]/.test(m.image) ? API + m.image : m.image;
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
       fig.appendChild(img);
-      main.appendChild(fig);
+      art.appendChild(fig);
     }
 
     var foot = el('div', 'bmemo__foot');
@@ -125,36 +148,93 @@
       a.setAttribute('data-tag', t);
       foot.appendChild(a);
     });
-    foot.appendChild(el('span', 'bmemo__id', '#' + m.id));
-    main.appendChild(foot);
+    if (foot.childNodes.length) art.appendChild(foot);
 
-    art.appendChild(side);
-    art.appendChild(main);
     return art;
   }
 
-  /* ---------- 标签条 -------------------------------------------------- */
+  /* ---------- 标签 ---------------------------------------------------- */
   function renderTags(tags, allCount) {
     if (!tagsEl) return;
     tagsEl.innerHTML = '';
 
-    var all = el('button', 'bmemos__tag' + (state.tag ? '' : ' is-on'), '全部');
+    var all = el('button', state.tag ? '' : 'is-on', '全部');
     all.type = 'button';
     all.setAttribute('data-tag', '');
     if (typeof allCount === 'number') all.appendChild(el('em', null, String(allCount)));
-    tagsEl.appendChild(all);
+    var li = document.createElement('li');
+    li.appendChild(all);
+    tagsEl.appendChild(li);
 
     (tags || []).forEach(function (t) {
-      var b = el('button', 'bmemos__tag' + (state.tag === t.tag ? ' is-on' : ''), '#' + t.tag);
+      var b = el('button', null, '#' + t.tag);
       b.type = 'button';
+      b.className = state.tag === t.tag ? 'is-on' : '';
       b.setAttribute('data-tag', t.tag);
       b.appendChild(el('em', null, String(t.n)));
-      tagsEl.appendChild(b);
+      var row = document.createElement('li');
+      row.appendChild(b);
+      tagsEl.appendChild(row);
     });
+
+    if (tagCountEl) tagCountEl.textContent = (tags || []).length ? tags.length + ' 个' : '';
   }
 
   function paintTotal(n) {
     if (totalEl) totalEl.textContent = String(n);
+  }
+
+  function markTag(tag) {
+    if (!tagsEl) return;
+    var btns = tagsEl.querySelectorAll('[data-tag]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-on', btns[i].getAttribute('data-tag') === tag);
+    }
+  }
+
+  /* ---------- 月历 ---------------------------------------------------- */
+  function renderCal() {
+    if (!calGrid) return;
+    calGrid.innerHTML = '';
+    if (calLabel) calLabel.textContent = cal.y + ' 年 ' + (cal.m + 1) + ' 月';
+
+    var first = new Date(cal.y, cal.m, 1);
+    var lead = (first.getDay() + 6) % 7;          /* 周一开头 */
+    var dim = new Date(cal.y, cal.m + 1, 0).getDate();
+
+    for (var i = 0; i < lead; i++) {
+      var blank = el('span', 'bmcal__day is-empty');
+      calGrid.appendChild(blank);
+    }
+
+    for (var d = 1; d <= dim; d++) {
+      var key = cal.y + '-' + pad(cal.m + 1) + '-' + pad(d);
+      var b = el('button', 'bmcal__day', String(d));
+      b.type = 'button';
+      b.setAttribute('data-day', key);
+      b.setAttribute('aria-label', cal.y + ' 年 ' + (cal.m + 1) + ' 月 ' + d + ' 日');
+      if (days[key]) {
+        b.className += ' has';
+        b.setAttribute('title', days[key] + ' 则');
+      }
+      if (key === state.day) b.className += ' is-on';
+      if (key === todayKey) b.className += ' is-today';
+      calGrid.appendChild(b);
+    }
+
+    if (calBack) calBack.hidden = !state.day;
+  }
+
+  function loadDays() {
+    fetch(API + '?action=memo_days', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || res.errno !== 0) return;
+        days = {};
+        ((res.data && res.data.days) || []).forEach(function (x) { days[x.d] = x.n; });
+        renderCal();
+      })
+      .catch(function () { /* 没有日历也能看列表，静默失败 */ });
   }
 
   /* ---------- 取数据 -------------------------------------------------- */
@@ -171,7 +251,9 @@
     }
 
     var url = API + '?action=memos&limit=' + LIMIT + '&offset=' + state.offset +
-      (state.tag ? '&tag=' + encodeURIComponent(state.tag) : '');
+      (state.tag ? '&tag=' + encodeURIComponent(state.tag) : '') +
+      (state.day ? '&day=' + encodeURIComponent(state.day) : '') +
+      (state.q ? '&q=' + encodeURIComponent(state.q) : '');
 
     fetch(url, { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -182,11 +264,12 @@
         if (!more) listEl.innerHTML = '';
         paintTotal(data.total);
         renderTags(data.tags, typeof data.allTotal === 'number' ? data.allTotal : data.total);
+        markTag(state.tag);
 
         if (!data.items || !data.items.length) {
           if (!more) {
             listEl.appendChild(el('p', 'bmemos__empty',
-              state.tag ? '这个标签下还没有东西。' : '还没有随笔。'));
+              (state.tag || state.day || state.q) ? '这一条件下还没有随笔。' : '还没有随笔。'));
           }
           if (moreBtn) moreBtn.hidden = true;
           return;
@@ -201,11 +284,22 @@
           listEl.appendChild(item(m));
         });
 
+        /* 第一次进来停在最新一则所在的月份，不用手动往回翻 */
+        if (!more && !calTouched && !state.day && data.items.length) {
+          var latest = new Date(data.items[0].createdAt);
+          if (!isNaN(latest.getTime())) {
+            cal.y = latest.getFullYear();
+            cal.m = latest.getMonth();
+            renderCal();
+          }
+        }
+
         state.offset += data.items.length;
         if (moreBtn) {
-          moreBtn.hidden = state.offset >= state.total;
+          moreBtn.hidden = state.offset >= data.total;
           moreBtn.disabled = false;
         }
+        if (!more) focusHash();
       })
       .catch(function (e) {
         if (!more) {
@@ -215,25 +309,48 @@
       })
       .then(function () {
         state.busy = false;
-        if (moreBtn && moreBtn.hidden) moreBtn.disabled = false;
-        else if (moreBtn) moreBtn.disabled = false;
+        if (moreBtn) moreBtn.disabled = false;
       });
   }
 
-  /* ---------- 标签筛选 ------------------------------------------------ */
-  function applyTag(tag) {
-    state.tag = tag || '';
+  /* 从发布页跳过来时带 #m12：列表是异步画的，浏览器找不到锚点，
+     这里自己滚过去，并给那一则描个边，跟脚注牵引一个语言 */
+  var hashDone = false;
+  function focusHash() {
+    if (hashDone) return;
+    hashDone = true;
+    var h = String(location.hash || '').replace('#', '');
+    if (!/^m\d+$/.test(h)) return;
+    var node = document.getElementById(h);
+    if (!node) return;
+    node.classList.add('is-flash');
+    var top = node.getBoundingClientRect().top + window.pageYOffset - 124;
     try {
-      var url = location.pathname + (state.tag ? '?tag=' + encodeURIComponent(state.tag) : '');
-      history.replaceState(null, '', url);
-    } catch (e) { /* file:// 下会报错，忽略 */ }
-    if (tagsEl) {
-      var btns = tagsEl.querySelectorAll('[data-tag]');
-      for (var i = 0; i < btns.length; i++) {
-        var on = btns[i].getAttribute('data-tag') === state.tag;
-        btns[i].classList.toggle('is-on', on);
-      }
+      window.scrollTo({ top: top, behavior: 'smooth' });
+    } catch (e) {
+      window.scrollTo(0, top);
     }
+    setTimeout(function () { node.classList.remove('is-flash'); }, 2200);
+  }
+
+  /* ---------- 筛选 ---------------------------------------------------- */
+  function syncUrl() {
+    try {
+      var p = [];
+      if (state.tag) p.push('tag=' + encodeURIComponent(state.tag));
+      if (state.day) p.push('day=' + encodeURIComponent(state.day));
+      if (state.q) p.push('q=' + encodeURIComponent(state.q));
+      history.replaceState(null, '', location.pathname + (p.length ? '?' + p.join('&') : ''));
+    } catch (e) { /* file:// 下会报错，忽略 */ }
+  }
+
+  function apply(next) {
+    if (next.tag !== undefined) state.tag = next.tag || '';
+    if (next.day !== undefined) state.day = next.day || '';
+    if (next.q !== undefined) state.q = next.q || '';
+    markTag(state.tag);
+    renderCal();
+    syncUrl();
     load(false);
   }
 
@@ -241,7 +358,7 @@
     tagsEl.addEventListener('click', function (e) {
       var b = e.target.closest('[data-tag]');
       if (!b) return;
-      applyTag(b.getAttribute('data-tag'));
+      apply({ tag: b.getAttribute('data-tag') });
     });
   }
 
@@ -256,9 +373,53 @@
       var tag = e.target.closest('[data-tag]');
       if (tag) {
         e.preventDefault();
-        applyTag(tag.getAttribute('data-tag'));
+        apply({ tag: tag.getAttribute('data-tag') });
       }
     });
+  }
+
+  if (calGrid) {
+    calGrid.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-day]');
+      if (!b) return;
+      var key = b.getAttribute('data-day');
+      apply({ day: state.day === key ? '' : key });
+    });
+  }
+
+  var prevBtn = root.querySelector('[data-cal-prev]');
+  var nextBtn = root.querySelector('[data-cal-next]');
+  function shiftMonth(delta) {
+    calTouched = true;
+    var m = cal.m + delta;
+    var y = cal.y;
+    while (m < 0) { m += 12; y -= 1; }
+    while (m > 11) { m -= 12; y += 1; }
+    cal.y = y;
+    cal.m = m;
+    renderCal();
+  }
+  if (prevBtn) prevBtn.addEventListener('click', function () { shiftMonth(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { shiftMonth(1); });
+
+  if (calBack) {
+    calBack.addEventListener('click', function () { apply({ day: '' }); });
+  }
+
+  if (searchForm) {
+    searchForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      apply({ q: searchInput ? searchInput.value.trim() : '' });
+    });
+    var timer = 0;
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          apply({ q: searchInput.value.trim() });
+        }, 320);
+      });
+    }
   }
 
   if (moreBtn) moreBtn.addEventListener('click', function () { load(true); });
@@ -283,5 +444,7 @@
     if (e.key === 'Escape') closeZoom();
   });
 
+  renderCal();
+  loadDays();
   load(false);
 })();

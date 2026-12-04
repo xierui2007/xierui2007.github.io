@@ -23,8 +23,8 @@
     <p class="bpub__hint">
       <a href="memos.html">← 回随笔页</a><br>
       口令和留言区的管理密码是同一个（在任意文章页连点「留言」五次可以改）。<br>
-      图片会先在浏览器里压成 webp、再提交进仓库，提交后大约 30–90 秒才能在页面上看到；<br>
-      暂时没有配置上传令牌的话，可以把图先传到别处，直接填链接。
+      图片会先在浏览器里压成 webp 再上传，图存在自己的库里，不需要额外配置；<br>
+      发完约一秒就能在随笔页看到。
     </p>
   </header>
 
@@ -50,6 +50,7 @@
         <span>选择图片</span>
       </label>
       <span class="bpub__filetip" data-memo-filetip>长边压到 1600px、约 200KB</span>
+      <button type="button" class="bpub__unpick" data-memo-unpick hidden>移除这张图</button>
     </div>
 
     <label>
@@ -57,7 +58,9 @@
       <input name="image" maxlength="300" placeholder="https://…（选了文件就以文件为准）">
     </label>
 
-    <figure class="bpub__preview" data-memo-preview hidden><img alt="预览"></figure>
+    <figure class="bpub__preview" data-memo-preview hidden>
+      <img alt="预览">
+    </figure>
 
     <div class="bpub__foot">
       <button type="submit" data-memo-submit>发布</button>

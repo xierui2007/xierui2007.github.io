@@ -22,7 +22,7 @@
   gtag('config', 'G-3ETERNE6GG');
 </script>
 </head>
-<body class="b">
+<body class="b b--memos">
 <a class="sr-only" href="#main">跳到正文</a>
 
 <div class="bprogress" aria-hidden="true"><i></i></div>
@@ -66,15 +66,51 @@
     </p>
   </header>
 
-  <nav class="bmemos__tags" data-memo-tags aria-label="按标签筛选"></nav>
+  <div class="bmemos__body">
 
-  <div class="bmemos__list" data-memo-list>
-    <p class="bmemos__hint">正在取随笔…</p>
-  </div>
+    <aside class="bmemos__side">
 
-  <div class="bmemos__more">
-    <button type="button" data-memo-more hidden>再看一些</button>
-  </div>
+      <section class="bmemos__block bmemos__block--cal">
+        <div class="bmcal">
+          <div class="bmcal__head">
+            <span class="bmcal__label" data-cal-label>—</span>
+            <div class="bmcal__nav">
+              <button type="button" data-cal-prev aria-label="上个月">‹</button>
+              <button type="button" data-cal-next aria-label="下个月">›</button>
+            </div>
+          </div>
+          <div class="bmcal__week" aria-hidden="true">
+            <span>一</span><span>二</span><span>三</span><span>四</span>
+            <span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="bmcal__grid" data-cal-grid></div>
+          <button type="button" class="bmcal__back" data-cal-back hidden>看全部</button>
+        </div>
+      </section>
+
+      <section class="bmemos__block">
+        <p class="bmemos__side-title">标签<em data-memo-tagcount></em></p>
+        <ul class="bmtags" data-memo-tags aria-label="按标签筛选"></ul>
+      </section>
+
+      <form class="bmsearch" data-memo-search role="search">
+        <input name="q" type="search" maxlength="40" autocomplete="off"
+               placeholder="搜正文里的字" aria-label="搜索随笔">
+      </form>
+
+    </aside>
+
+    <div class="bmemos__main">
+      <div class="bmemos__list" data-memo-list>
+        <p class="bmemos__hint">正在取随笔…</p>
+      </div>
+
+      <div class="bmemos__more">
+        <button type="button" data-memo-more hidden>再看一些</button>
+      </div>
+    </div>
+
+  </div><!-- /.bmemos__body -->
 
 </div><!-- /.bframe -->
 

@@ -21,12 +21,15 @@
   var fileTipEl = page.querySelector('[data-memo-filetip]');
   var previewFig = page.querySelector('[data-memo-preview]');
   var previewImg = previewFig.querySelector('img');
+  var unpickBtn = page.querySelector('[data-memo-unpick]');
   var tipEl = page.querySelector('[data-memo-tip]');
   var submitBtn = page.querySelector('[data-memo-submit]');
   var checkBtn = page.querySelector('[data-memo-check]');
   var recentEl = page.querySelector('[data-memo-recent]');
 
-  var picked = null;   /* { blob, size, previewUrl } */
+  var DEFAULT_TIP = '长边压到 1600px、约 200KB';
+  var picked = null;      /* { blob, size } */
+  var pickedUrl = '';     /* 预览用的 objectURL，换图/撤销时要回收 */
 
   try {
     var saved = localStorage.getItem('ciallo_cmt_token');
@@ -122,17 +125,43 @@
     return 'webp';
   }
 
+  /* 撤销已选的图：清掉 blob、预览、file input，回到「没选图」的状态 */
+  function clearPick(resetTip) {
+    picked = null;
+    if (pickedUrl) {
+      URL.revokeObjectURL(pickedUrl);
+      pickedUrl = '';
+    }
+    previewImg.removeAttribute('src');
+    previewFig.hidden = true;
+    if (unpickBtn) unpickBtn.hidden = true;
+    if (fileEl) fileEl.value = '';
+    if (fileTipEl) fileTipEl.textContent = DEFAULT_TIP;
+    if (resetTip !== false) setTip('');
+  }
+
+  if (unpickBtn) {
+    unpickBtn.addEventListener('click', function () { clearPick(); });
+  }
+
   if (fileEl) {
     fileEl.addEventListener('change', function () {
       var file = fileEl.files && fileEl.files[0];
       if (!file) return;
+      if (pickedUrl) {
+        URL.revokeObjectURL(pickedUrl);
+        pickedUrl = '';
+      }
       picked = null;
+      previewFig.hidden = true;      /* 先收起来，压缩完再显示新的 */
       setTip('正在压缩…');
       compress(file)
         .then(function (blob) {
           picked = { blob: blob, size: blob.size };
-          previewImg.src = URL.createObjectURL(blob);
+          pickedUrl = URL.createObjectURL(blob);
+          previewImg.src = pickedUrl;
           previewFig.hidden = false;
+          if (unpickBtn) unpickBtn.hidden = false;
           if (fileTipEl) {
             fileTipEl.textContent = '原图 ' + kb(file.size) + ' → 压成 ' + kb(blob.size) +
               '（' + (blob.type || 'webp').replace('image/', '') + '）';
@@ -142,8 +171,9 @@
         .catch(function (e) {
           picked = null;
           previewFig.hidden = true;
+          if (unpickBtn) unpickBtn.hidden = true;
           setTip(e.message, 'err');
-          if (fileTipEl) fileTipEl.textContent = '长边压到 1600px、约 200KB';
+          if (fileTipEl) fileTipEl.textContent = DEFAULT_TIP;
         });
     });
   }
@@ -189,13 +219,7 @@
           return api('upload', { token: token, data: b64, ext: extOf(picked.blob) });
         })
         .then(function (res) {
-          if (!res || res.errno !== 0) {
-            var msg = (res && res.errmsg) || '上传失败';
-            if (msg.indexOf('GITHUB_TOKEN') >= 0) {
-              throw new Error('还没配上传令牌：先把图传到别处，回来填「图片链接」');
-            }
-            throw new Error(msg);
-          }
+          if (!res || res.errno !== 0) throw new Error((res && res.errmsg) || '上传失败');
           return res.data.path;
         });
     }
@@ -216,11 +240,7 @@
         bodyEl.value = '';
         tagsEl.value = '';
         imageEl.value = '';
-        fileEl.value = '';
-        picked = null;
-        previewFig.hidden = true;
-        previewImg.removeAttribute('src');
-        if (fileTipEl) fileTipEl.textContent = '长边压到 1600px、约 200KB';
+        clearPick(false);
         setTip('已发布 #' + id + '　打开 memos.html#' + id + ' 查看', 'ok');
         loadRecent();
       })
