@@ -236,14 +236,16 @@
     head.appendChild(el('span', 'bmemo__id', '#' + m.id));
     art.appendChild(head);
 
-    var book = bookBlock(m);
-    if (book) art.appendChild(book);
-
     if (m.body) {
       var text = el('div', 'bmemo__text');
       text.appendChild(paras(m.body));
       art.appendChild(text);
     }
+
+    /* 你写的话在前，它摘自哪一段在后 —— 先读想法，再看原文，
+       书封与书目信息这会儿是这条随笔的落款，不是它的标题。 */
+    var book = bookBlock(m);
+    if (book) art.appendChild(book);
 
     if (m.image) {
       var fig = el('figure', 'bmemo__fig');

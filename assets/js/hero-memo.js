@@ -1,17 +1,16 @@
 /* 首页那一张“随机一帧”
    ---------------------------------------------------------------------
    每次刷新从随笔里随机抽一条，贴在首屏插画左下角；点进去就是那一则。
-   优先抽带图的；一条带图的都没有，就退到最新一条，用一小段正文代替画面。
-   取不到（接口挂了 / 一条都没有）就整张卡不显示，只留下底栏那个文字入口，
-   不给用户看一块空相框。
+   这是全站唯一通往随笔页的入口（导航、页脚、底栏的文字入口都已撤掉），
+   所以接口偶尔冷启动时多试一两次，别让入口凭空消失。
+   抽到的是书封就显示书封，是配图就显示配图，都没有就用一小段正文代替。
+   取不到（接口挂了 / 一条都没有）就整张卡不显示，不给用户看一块空相框。
    ------------------------------------------------------------------ */
 (function () {
   'use strict';
 
   var card = document.querySelector('[data-hero-memo]');
-  var link = document.querySelector('.bhero__memo-link');
-  var countEl = document.querySelector('[data-hero-count]');
-  if (!card && !link) return;
+  if (!card) return;
 
   var api = (card && card.getAttribute('data-api')) ||
     'https://netlify-starter-jysx.netlify.app/.netlify/functions/comment';
@@ -84,14 +83,13 @@
       .then(function (res) {
         var data = (res && res.data) || null;
         if (!data) return;
-        if (countEl) countEl.textContent = data.total || 0;
         if (data.memo) paint(data.memo);
         else paintEmpty();
       })
       .catch(function () {
-        /* 接口不可达：底栏那个链接仍然可用，不摆空框、不报错 */
+        /* 接口不可达：多试两次，冷启动结束后通常就回来了 */
         if (left > 0) setTimeout(function () { pull(left - 1); }, 900);
       });
   }
-  pull(1);
+  pull(2);
 })();

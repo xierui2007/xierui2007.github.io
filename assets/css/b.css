@@ -1951,25 +1951,24 @@ body.b--memos > .bfoot { flex: 0 0 auto; }
   transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
 }
 .bmemo:hover { border-color: rgb(0 0 0 / 30%); }
-/* 微信读书的一条随笔：书封 + 书名/作者/章节 + 原文摘录，合成一块引文卡。
-   原文只露 36 字（含省略号），展开后才是全段 —— 页面节奏交给「想不想点」。 */
+/* 微信读书的一条随笔：想法正文在上，书封 + 书名/作者/章节 + 原文摘录
+   在下面收成一条落款。原文只露 36 字（含省略号），展开后才是全段。 */
 .bmemo__book {
   display: flex;
-  gap: 13px;
-  margin: 0 0 13px;
-  padding: 12px 14px 13px 12px;
-  border: 1px solid rgb(0 0 0 / 14%);
-  background: var(--wash);
+  gap: 11px;
+  margin: 17px 0 0;
+  padding: 13px 0 0;
+  border-top: 1px solid rgb(0 0 0 / 15%);
 }
 .bmemo__cov {
   flex: 0 0 auto;
   display: block;
-  width: 46px;
-  height: 63px;
+  width: 40px;
+  height: 55px;
   overflow: hidden;
-  border: 1px solid rgb(0 0 0 / 32%);
+  border: 1px solid rgb(0 0 0 / 28%);
   background: var(--paper);
-  box-shadow: 2px 2px 0 rgb(0 0 0 / 13%);
+  box-shadow: 2px 2px 0 rgb(0 0 0 / 10%);
   transition: box-shadow .18s var(--ease), transform .18s var(--ease);
 }
 a.bmemo__cov:hover {
@@ -2263,9 +2262,9 @@ a.bmemo__btitle:hover { border-color: var(--ink); }
 }
 
 @media (max-width: 520px) {
-  /* 手机上引文卡收窄一档，书封再小一点，正文才不会被挤成窄条 */
-  .bmemo__book { gap: 10px; padding: 10px 11px 11px 10px; }
-  .bmemo__cov { width: 40px; height: 55px; }
+  /* 手机上落款再收一档，书封小一点，正文才不会被挤成窄条 */
+  .bmemo__book { gap: 9px; margin-top: 14px; padding-top: 11px; }
+  .bmemo__cov { width: 36px; height: 50px; }
   .bmemo__btitle { font-size: 13px; }
   .bmemo__quote { font-size: 12.5px; padding-left: 8px; }
 }
