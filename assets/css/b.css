@@ -245,27 +245,16 @@ a { color: inherit; }
 }
 
 /* ---------- 4. 首屏：洗完的相片挂成一排 ---------------------------- */
-/* 整屏只讲一件事：三张等大的文章相片用木夹晾在一根绳上，右边贴一张
-   从随笔里随机抽出来的小竖版。尺寸不做主次，重心交给绳子的起点。 */
+/* 整屏只讲一件事：三张等大的文章相片用木夹晾在一根绳上，最后一张的角上
+   还贴着从随笔里随机抽出来的一张小的。尺寸不做主次，重心交给绳子的起点。
+   顶上只留一行刊头；「关于此站」缩成票根，钉在整排相片的右下角。 */
 .bhero {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  min-height: clamp(640px, calc(100vh - var(--header)), 880px);
+  min-height: clamp(560px, calc(100vh - var(--header) - 80px), 780px);
   padding: clamp(24px, 2.6vw, 40px) clamp(16px, 2.8vw, 48px)
            clamp(16px, 2vw, 26px) clamp(16px, 3.8vw, 56px);
 }
-
-.bhero__top { min-width: 0; }
-
-/* 问句与小票并排：上面那两行大字是刊头，小票是它的副件 */
-.bhero__row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: clamp(20px, 3.2vw, 60px);
-  margin-top: clamp(10px, 1.6vw, 22px);
-}
-.bhero__lead { min-width: 0; }
 
 .bhero__eyebrow {
   margin: 0;
@@ -289,86 +278,6 @@ a { color: inherit; }
   background: var(--mint);
   border: var(--line) solid var(--ink);
   flex: 0 0 auto;
-}
-
-/* 逐行揭示用：外层 overflow 裁切，内层位移 */
-.bhero__title,
-.bhero__ask { margin: 0; }
-.line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: .06em;    /* 别把字的下沿裁掉 */
-}
-.line > span {
-  display: block;
-  /* 初始位移写进 keyframes 而不是写在基础样式上：
-     万一动画没跑（无头浏览器、被扩展拦掉、老浏览器），文字也是可见的，不会凭空消失 */
-  animation: line-up .78s var(--ease) both;
-}
-.bhero__ask .line > span { animation-delay: .11s; }
-
-@keyframes line-up {
-  from { transform: translateY(112%); }
-  to   { transform: translateY(0); }
-}
-
-.bhero__title {
-  font-family: var(--f-disp);
-  font-weight: 400;
-  font-size: clamp(52px, 7.4vw, 122px);
-  line-height: .92;
-  letter-spacing: .01em;
-}
-
-.bhero__ask .arw { font-style: normal; color: var(--blue); }
-
-.bhero__ask {
-  margin: clamp(10px, 1.2vw, 20px) 0 0 clamp(30px, 7vw, 130px);
-  font-family: var(--f-disp);
-  font-size: clamp(26px, 3.4vw, 58px);
-  line-height: .96;
-  color: var(--ink);
-}
-
-/* 蓝色小票：把原站的蓝面板压成一张贴纸 */
-.bhero__ticket {
-  margin: 0 0 2px auto;
-  align-self: flex-end;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  max-width: 100%;
-  padding: clamp(16px, 1.5vw, 24px) clamp(18px, 1.7vw, 26px) clamp(12px, 1.2vw, 18px);
-  background: var(--blue);
-  border: var(--rule) solid var(--ink);
-  box-shadow: 8px 8px 0 var(--ink);
-  transform: rotate(-1.2deg);
-  transform-origin: left bottom;
-}
-.bhero__cta {
-  position: relative;
-  display: block;
-  line-height: 0;
-}
-.bhero__cta img { width: clamp(190px, 15vw, 262px); height: auto; display: block; }
-.bhero__cta span {
-  position: absolute;
-  left: 7.5%;
-  top: 50%;
-  transform: translateY(-50%);
-  font-family: var(--f-disp);
-  font-size: clamp(12px, .92vw, 17px);
-  letter-spacing: .16em;
-  line-height: 1;
-  color: var(--ink);
-  pointer-events: none;
-}
-.bhero__ticket p {
-  margin: clamp(8px, .8vw, 12px) 0 0;
-  font-family: var(--f-song);
-  font-size: 11px;
-  letter-spacing: .1em;
-  color: #fff;
 }
 
 /* 首屏底部基线：把大量留白收成一个“版面”而不是“没写完” */
@@ -396,7 +305,7 @@ a { color: inherit; }
 .bwall {
   --wall-pad: clamp(54px, 6vw, 76px);
   --wall-gap: clamp(16px, 2.6vw, 44px);
-  --memo-w: clamp(66px, 6.6vw, 92px);
+  --memo-w: clamp(70px, 7vw, 98px);
   /* 右下角那个会动的挂件是 fixed 的，整排相片得给它让出一条安全边 */
   --wall-safe: clamp(0px, 9.4vw, 120px);
   position: relative;
@@ -404,28 +313,35 @@ a { color: inherit; }
   display: flex;
   align-items: flex-start;
   gap: var(--wall-gap);
-  padding-top: var(--wall-pad);
-  padding-right: var(--wall-safe);
+  /* 上边留绳，下边留给「关于此站」那张票根 */
+  padding: var(--wall-pad) var(--wall-safe) clamp(44px, 4.2vw, 62px) 0;
   min-width: 0;
 }
 
-/* 一根微微下垂的绳，只铺到三张文章相片为止 —— 右边那张是贴的，不挂 */
+/* 一根微微下垂的绳，铺满三张文章相片 —— 小随笔那张是贴的，不挂 */
 .bwall__rope {
   position: absolute;
   top: calc(var(--wall-pad) - 16px);
-  /* 两头都伸到相片之外：绳是连续的，相片只是挂在上面的东西。
-     右端停在第三张之后，别从那张贴上去的小相片背后穿过去。 */
+  /* 两头都伸到相片之外：绳是连续的，相片只是挂在上面的东西 */
   left: -30px;
-  width: calc(100% - var(--wall-safe) - var(--memo-w) - var(--wall-gap) + 26px);
+  width: calc(100% - var(--wall-safe) + 26px);
   height: 28px;
   color: rgb(0 0 0 / 45%);
   pointer-events: none;
 }
 
+/* 最后一张的槽：小随笔绝对定位在里面，才能骑到这张相片的角上而不占位。
+   宽度和另两张一样用算式钉死（flex 均分会被最小内容宽度挤出几十像素的差）。 */
+.bwall__slot {
+  position: relative;
+  flex: 0 0 calc((100% - 2 * var(--wall-gap)) / 3);
+  min-width: 0;
+}
+
 .bwall__card {
   position: relative;
   box-sizing: border-box;
-  flex: 1 1 0;
+  flex: 0 0 calc((100% - 2 * var(--wall-gap)) / 3);
   min-width: 0;
   display: block;
   padding: 9px 9px 0;
@@ -541,45 +457,49 @@ a { color: inherit; }
   pointer-events: none;
 }
 
-/* ---------- 4c. 那张贴上去的小相片（随笔）-------------------------- */
+/* ---------- 4c. 贴上去的那张小相片（随笔）-------------------------- */
+/* 它不是挂在绳上的，是拿胶带粘在最后一张相片右上角的：所以绝对定位、
+   压住相纸、右端还漏出相片边缘一点。这也是它与文章相片唯一的区别记号。 */
 .bhero__memo {
-  position: relative;
+  position: absolute;
+  z-index: 4;
   box-sizing: border-box;
-  flex: 0 0 auto;
   display: block;
   width: var(--memo-w);
-  margin-left: auto;
-  margin-top: clamp(20px, 3vw, 50px);
+  right: clamp(-36px, -2.2vw, -22px);
+  top: clamp(10px, 1.5vw, 28px);
   padding: 7px 7px 0;
   background: var(--paper);
   border: 1px solid rgb(0 0 0 / 18%);
-  box-shadow: 3px 4px 0 rgb(0 0 0 / 11%);
+  /* 一道硬的落地影 + 一层软的投影：软的这层才是它“压在相片上”的凭据 */
+  box-shadow: 3px 4px 0 rgb(0 0 0 / 11%), 2px 6px 16px rgb(0 0 0 / 22%);
   color: var(--ink);
   text-decoration: none;
   transform: rotate(-6.5deg);
-  transform-origin: 50% 0;
+  transform-origin: 60% 0;
   transition: transform .3s var(--ease), box-shadow .3s var(--ease);
 }
 .bhero__memo[hidden] { display: none; }
 
-/* 和纸胶带：它是贴的，不是挂的。这是与文章相片唯一的区别记号 */
+/* 和纸胶带：它是贴的，不是挂的。胶带往左边多拉一截，因为那半截是
+   压在下面那张相片上的 —— 一眼就能看出是谁粘着谁。 */
 .bhero__memo::before {
   content: "";
   position: absolute;
-  left: -6%;
-  right: -6%;
+  left: -17%;
+  right: -8%;
   top: -9px;
-  height: 20px;
+  height: 19px;
   background: rgb(129 215 215 / 58%);
   border-top: 1px solid rgb(0 0 0 / 5%);
   border-bottom: 1px solid rgb(0 0 0 / 5%);
-  transform: rotate(2.5deg);
+  transform: rotate(3.2deg);
 }
 
 .bhero__memo:hover,
 .bhero__memo:focus-visible {
   transform: rotate(-2deg) translateY(-3px);
-  box-shadow: 5px 9px 0 rgb(0 0 0 / 14%);
+  box-shadow: 5px 9px 0 rgb(0 0 0 / 14%), 3px 10px 22px rgb(0 0 0 / 24%);
   outline: none;
 }
 
@@ -650,6 +570,42 @@ a { color: inherit; }
 /* 卡片只有巴掌大，说话的地方留不出一行字：只让那支箭头在鼠标碰上时变黑 */
 .bhero__memo:hover .bhero__memo-cap i,
 .bhero__memo:focus-visible .bhero__memo-cap i { color: var(--ink); }
+
+/* 票根：拆掉刊头之后，「关于此站」缩成一张蓝票根，钉在整排相片的右下角。
+   位置压在安全边以内，不跟右下角那个会动的挂件抢地方。 */
+.bwall__about {
+  position: absolute;
+  right: var(--wall-safe);
+  bottom: 4px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 13px 6px;
+  background: var(--blue);
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--f-song);
+  font-size: 12.5px;
+  letter-spacing: .16em;
+  line-height: 1;
+  color: #fff;
+  text-decoration: none;
+  transform: rotate(-2deg);
+  transition: transform .28s var(--ease), box-shadow .28s var(--ease);
+}
+.bwall__about i {
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+.bwall__about:hover,
+.bwall__about:focus-visible {
+  transform: rotate(0deg) translateY(-2px);
+  box-shadow: 5px 7px 0 var(--ink);
+  outline: none;
+}
 
 /* ---------- 5. 薄荷分段条（薄版）----------------------------------- */
 .btape {
@@ -914,7 +870,6 @@ a { color: inherit; }
 /* ---------- 9. 中等宽度 --------------------------------------------- */
 @media (max-width: 1280px) {
   .bhead__mark { font-size: 40px; }
-  .bhero__title { font-size: clamp(52px, 6.6vw, 104px); }
   .entry { grid-template-columns: 60px 44px minmax(0, 1fr) auto; }
   .entry__thumb img { width: 168px; height: auto; }
 }
@@ -945,33 +900,16 @@ a { color: inherit; }
     min-height: 0;
     padding: 26px 16px 32px;
   }
-  .bhero__row { display: block; margin-top: 14px; }
   .bhero__eyebrow { font-size: 11px; letter-spacing: .18em; }
-  .bhero__title { font-size: clamp(46px, 16vw, 104px); }
-  .bhero__ask {
-    margin: 12px 0 0 13vw;
-    font-size: clamp(26px, 9vw, 52px);
-  }
-  .bhero__ticket {
-    margin: 30px 0 0;
-    align-self: stretch;
-    transform: none;
-    box-shadow: 6px 6px 0 var(--ink);
-    padding: 14px 16px 12px;
-  }
-  .bhero__cta { width: 100%; }
-  .bhero__cta img { width: 100%; }
-  .bhero__cta span { font-size: 16px; left: 6.5%; }
-  .bhero__ticket p { font-size: 10px; letter-spacing: .04em; white-space: normal; }
 
   /* 手机上绳子收起来：改成一张挨一张横着翻，露出下一张的边 */
   .bwall {
-    --memo-w: 84px;
+    --memo-w: 88px;
     --wall-safe: 0px;
     display: flex;
     align-self: stretch;
     margin-top: 30px;
-    padding-top: 0;
+    padding: 0;
     gap: 13px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -982,24 +920,27 @@ a { color: inherit; }
   .bwall::-webkit-scrollbar { display: none; }
   .bwall__rope,
   .bhero__stamp,
-  .bwall__card::before { display: none; }
-  .bwall__card {
+  .bwall__card::before,
+  .bwall__about { display: none; }
+  .bwall__card,
+  .bwall__slot {
     flex: 0 0 min(76vw, 300px);
     scroll-snap-align: start;
+  }
+  .bwall__card {
     box-shadow: 2px 3px 0 rgb(0 0 0 / 10%);
     transform: none;
   }
   .bwall__cap { padding: 7px 1px 9px; }
   .bwall__cap > span { font-size: 12.5px; }
   .bhero__memo {
-    flex: 0 0 var(--memo-w);
-    margin: 12px 0 0;
+    right: 8px;
+    top: 16px;
     transform: rotate(-5deg);
-    scroll-snap-align: end;
   }
   .bhero__memo-cap { font-size: 9.5px; }
   .bhero__memo-txt { font-size: 9.5px; line-height: 1.65; padding: 7px 6px; }
-  .bhero__foot { margin-top: 26px; padding: 10px 0 0; font-size: 11px; }
+  .bhero__foot { margin-top: 22px; padding: 10px 0 0; font-size: 11px; }
   /* 手机上右下角那个挂件压着字，SCROLL 在这里也没有意义 */
   .bhero__scroll { display: none; }
 

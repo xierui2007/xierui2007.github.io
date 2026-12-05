@@ -58,42 +58,19 @@
 <div class="bframe">
 
   <!-- =========================== 首屏 =========================== -->
-  <!-- 一屏三件事：刊头（问句 + 小票）→ 晾片绳上的三张文章相片 → 基线。
-       相片一律等大、等距，只有角度的零点几度不齐，像洗完随手挂上去的。
-       右边那张小竖版不是文章，是从随笔里随机抽出来贴上去的（脚本填）。
+  <!-- 一屏只剩一件事：一根晾片绳，三张等大的文章相片挂在上面。
+       右边那张小竖版不是文章，是从随笔里随机抽出来、用胶带粘在第三张相片角上的
+       （脚本填内容）。它骑在最后一张上，所以不必占位，也不推挤别人。
+       票根「关于此站」落在整排相片的右下角，替代被拆掉的刊头小票。
        文章相片写死在这里，加一篇文章就复制一段 bwall__card，保留最新的三张。 -->
-  <section class="bhero" aria-labelledby="hero-title">
+  <section class="bhero" aria-label="最新三帖">
 
-    <div class="bhero__top">
+    <h1 class="sr-only">Ciallo⌒★ · 最新三帖</h1>
 
-      <p class="bhero__eyebrow">
-        <span class="bhero__dot"></span>
-        甲辰年冬 · 第十一帖
-      </p>
-
-      <div class="bhero__row">
-
-        <div class="bhero__lead">
-          <h1 class="bhero__title" id="hero-title">
-            <span class="line"><span>无奖竞猜</span></span>
-          </h1>
-
-          <p class="bhero__ask">
-            <span class="line"><span><i class="arw">←</i>这是什么？</span></span>
-          </p>
-        </div>
-
-        <div class="bhero__ticket">
-          <a class="bhero__cta" href="about.html">
-            <img src="assets/img/btn-arrow.png" width="260" height="48" alt="去「关于此站」看答案">
-            <span>关于此站</span>
-          </a>
-          <p>点击上方按钮即可知晓答案 ↑</p>
-        </div>
-
-      </div>
-
-    </div>
+    <p class="bhero__eyebrow">
+      <span class="bhero__dot"></span>
+      甲辰年冬 · 第十一帖
+    </p>
 
     <div class="bwall">
 
@@ -126,29 +103,38 @@
         </span>
       </a>
 
-      <a class="bwall__card" href="1.html" style="--tilt:-1.6deg">
-        <span class="bwall__pic">
-          <img src="assets/img/post-3.webp" width="350" height="200" decoding="async"
-               alt="《如何即用 Google 服务》的封面">
-        </span>
-        <span class="bwall__cap">
-          <b>2023.08.22</b><i>03</i>
-          <span>如何即用 Google 服务</span>
-        </span>
-      </a>
+      <div class="bwall__slot">
 
-      <a class="bhero__memo" data-hero-memo hidden
-         href="memos.html"
-         data-api="https://netlify-starter-jysx.netlify.app/.netlify/functions/comment"
-         title="随便看一则随笔">
-        <span class="bhero__memo-pic">
-          <img alt="" data-hero-img decoding="async">
-          <span class="bhero__memo-txt" data-hero-txt hidden></span>
-        </span>
-        <span class="bhero__memo-cap">
-          <b data-hero-date>—</b>
-          <i>↦</i>
-        </span>
+        <a class="bwall__card" href="1.html" style="--tilt:-1.6deg">
+          <span class="bwall__pic">
+            <img src="assets/img/post-3.webp" width="350" height="200" decoding="async"
+                 alt="《如何即用 Google 服务》的封面">
+          </span>
+          <span class="bwall__cap">
+            <b>2023.08.22</b><i>03</i>
+            <span>如何即用 Google 服务</span>
+          </span>
+        </a>
+
+        <a class="bhero__memo" data-hero-memo hidden
+           href="memos.html"
+           data-api="https://netlify-starter-jysx.netlify.app/.netlify/functions/comment"
+           title="随便看一则随笔">
+          <span class="bhero__memo-pic">
+            <img alt="" data-hero-img decoding="async">
+            <span class="bhero__memo-txt" data-hero-txt hidden></span>
+          </span>
+          <span class="bhero__memo-cap">
+            <b data-hero-date>—</b>
+            <i>↦</i>
+          </span>
+        </a>
+
+      </div>
+
+      <a class="bwall__about" href="about.html">
+        <span>关于此站</span>
+        <i aria-hidden="true">↗</i>
       </a>
 
     </div>
