@@ -26,11 +26,11 @@
       : d.getFullYear() + '.' + md;
   }
 
-  /* 正文首段压成一行，够装三四行就停 */
+  /* 没有配图时用一小段正文顶替画面：相片只有巴掌大，二十来字刚好三四行 */
   function skim(text) {
     var t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return '';
-    return t.length > 62 ? t.slice(0, 62) + '…' : t;
+    return t.length > 18 ? t.slice(0, 18) + '…' : t;
   }
 
   function paint(memo) {
