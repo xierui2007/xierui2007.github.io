@@ -72,7 +72,9 @@
       甲辰年冬 · 第十一帖
     </p>
 
-    <div class="bwall">
+    <div class="bwall-wrap">
+
+      <div class="bwall">
 
       <svg class="bwall__rope" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 5 Q600 25 1200 5" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -137,7 +139,21 @@
         <i aria-hidden="true">↗</i>
       </a>
 
-    </div>
+      </div><!-- /.bwall -->
+
+      <!-- 手机上这一排是横着划的，划到第三张之前右边的相片只露一角。
+           光靠露出的那一角不够——补一支手画的箭头，只许看图，不许加字。
+           一直划到头（或已经划出去一段）它自己就淡掉。 -->
+      <span class="bwall__peek" aria-hidden="true">
+        <svg viewBox="0 0 52 30" fill="none">
+          <path class="peek__halo"
+                d="M6 15.4C15.5 14.2 33.5 14.2 46 15.4M13.4 8.6C10.4 11.4 7.4 13.6 5.4 15c2 1.4 5 3.6 8 6.4M39.6 8.6c3 2.8 6 5 8 6.4-2 1.4-5 3.6-8 6.4"/>
+          <path class="peek__ink"
+                d="M6 15.4C15.5 14.2 33.5 14.2 46 15.4M13.4 8.6C10.4 11.4 7.4 13.6 5.4 15c2 1.4 5 3.6 8 6.4M39.6 8.6c3 2.8 6 5 8 6.4-2 1.4-5 3.6-8 6.4"/>
+        </svg>
+      </span>
+
+    </div><!-- /.bwall-wrap -->
 
     <div class="bhero__foot">
       <span>3 帖 · 2023—2024</span>

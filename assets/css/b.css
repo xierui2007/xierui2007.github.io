@@ -249,12 +249,22 @@ a { color: inherit; }
    还贴着从随笔里随机抽出来的一张小的。尺寸不做主次，重心交给绳子的起点。
    顶上只留一行刊头；「关于此站」缩成票根，钉在整排相片的右下角。 */
 .bhero {
+  position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: clamp(560px, calc(100vh - var(--header) - 80px), 780px);
   padding: clamp(24px, 2.6vw, 40px) clamp(16px, 2.8vw, 48px)
            clamp(16px, 2vw, 26px) clamp(16px, 3.8vw, 56px);
+  /* 漆带故意画过头，多出来的部分由这里裁掉：不管窗口多高，
+     它都正好齐着首屏下沿收口，不用算任何高度 */
+  overflow: hidden;
+  /* 一道极浅的暖墙 + 左上角的斜光：让白相纸有东西可以“浮”着，
+     而不是白压白 */
+  background-image:
+    radial-gradient(130% 90% at 6% -10%, #fffdf7 0%, rgb(253 251 246 / 0%) 58%),
+    linear-gradient(180deg, #f3efe6 0%, #fbf8f2 58%, #fffefb 100%);
 }
+
 
 .bhero__eyebrow {
   margin: 0;
@@ -282,6 +292,8 @@ a { color: inherit; }
 
 /* 首屏底部基线：把大量留白收成一个“版面”而不是“没写完” */
 .bhero__foot {
+  position: relative;
+  z-index: 1;
   padding-top: 12px;
   padding-right: clamp(0px, 12vw, 150px);   /* 右下角有个会动的挂件，别让字钻到它底下 */
   border-top: 1px solid rgb(0 0 0 / 22%);
@@ -302,20 +314,48 @@ a { color: inherit; }
 }
 
 /* ---------- 4b. 晾片绳：三张等大 + 一张贴的 ------------------------ */
-.bwall {
+/* 外面这层：给“滑动提示箭头”一个不跟着相片滚的定位框，
+   顺便把薄荷漆带挂在这里 —— 挂在相片这一层，油漆线才永远落在相纸腰上。 */
+.bwall-wrap {
+  /* 这几个尺子放在外层：油漆线的位置要用 --wall-pad，
+     而伪元素挂在 wrap 上，读不到 .bwall 里定义的变量 */
   --wall-pad: clamp(54px, 6vw, 76px);
   --wall-gap: clamp(16px, 2.6vw, 44px);
   --memo-w: clamp(70px, 7vw, 98px);
   /* 右下角那个会动的挂件是 fixed 的，整排相片得给它让出一条安全边 */
   --wall-safe: clamp(0px, 9.4vw, 120px);
   position: relative;
+  display: flex;
   align-self: center;
+  min-width: 0;
+}
+
+/* 下半面墙刷成薄荷：油漆线就钉在晾片绳上，一路刷到首屏下沿
+   （多出来的部分被首屏裁掉）。于是“空”有了名分——那是一片刷过漆的墙，
+   相片全挂在这面墙里。左边淌过书脊，右边淌过边框，像刷墙时没收住手。 */
+.bwall-wrap::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: calc(-1 * clamp(16px, 3.8vw, 56px));
+  right: calc(-1 * clamp(16px, 2.8vw, 48px));
+  top: calc(var(--wall-pad) - 18px);
+  bottom: -220px;
+  background: #e9f5f4;
+  border-top: 1px solid rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+
+.bwall {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: flex-start;
   gap: var(--wall-gap);
   /* 上边留绳，下边留给「关于此站」那张票根 */
   padding: var(--wall-pad) var(--wall-safe) clamp(44px, 4.2vw, 62px) 0;
-  min-width: 0;
 }
 
 /* 一根微微下垂的绳，铺满三张文章相片 —— 小随笔那张是贴的，不挂 */
@@ -606,6 +646,9 @@ a { color: inherit; }
   box-shadow: 5px 7px 0 var(--ink);
   outline: none;
 }
+
+/* 横滑提示：桌面端三张全在屏内，用不上，只有手机那排会划才出现 */
+.bwall__peek { display: none; }
 
 /* ---------- 5. 薄荷分段条（薄版）----------------------------------- */
 .btape {
@@ -903,12 +946,18 @@ a { color: inherit; }
   .bhero__eyebrow { font-size: 11px; letter-spacing: .18em; }
 
   /* 手机上绳子收起来：改成一张挨一张横着翻，露出下一张的边 */
-  .bwall {
+  .bwall-wrap {
     --memo-w: 88px;
     --wall-safe: 0px;
-    display: flex;
-    align-self: stretch;
+    --wall-pad: 0px;
+    display: block;
     margin-top: 30px;
+  }
+  /* 手机上绳子没了，油漆线改从相片顶上开始 */
+  .bwall-wrap::before { top: 0; }
+  .bwall {
+    display: flex;
+    margin-top: 0;
     padding: 0;
     gap: 13px;
     overflow-x: auto;
@@ -943,6 +992,37 @@ a { color: inherit; }
   .bhero__foot { margin-top: 22px; padding: 10px 0 0; font-size: 11px; }
   /* 手机上右下角那个挂件压着字，SCROLL 在这里也没有意义 */
   .bhero__scroll { display: none; }
+
+  /* 横滑提示：一支手画的左右箭头，自己慢慢晃动。
+     白描边打底，压在深色照片上也看得清；不写字，只给方向。 */
+  .bwall__peek {
+    display: block;
+    position: absolute;
+    right: -2px;
+    top: 36%;
+    z-index: 3;
+    width: 54px;
+    height: 32px;
+    pointer-events: none;
+    transform: rotate(-4deg);
+    animation: peek-nudge 2.6s ease-in-out infinite;
+    transition: opacity .45s var(--ease);
+  }
+  .bwall__peek svg { display: block; width: 100%; height: 100%; }
+  .peek__halo,
+  .peek__ink {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+  .peek__halo { stroke: rgb(255 255 255 / 85%); stroke-width: 6; }
+  .peek__ink { stroke: var(--ink); stroke-width: 2; }
+  .bwall__peek.is-gone { opacity: 0; }
+
+  @keyframes peek-nudge {
+    0%, 100% { transform: translateX(-4px) rotate(-4deg); }
+    50%      { transform: translateX(4px) rotate(-4deg); }
+  }
 
   .btape { grid-template-columns: 1fr 1fr 1fr; }
 

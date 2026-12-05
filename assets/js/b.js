@@ -189,3 +189,23 @@
 window.setTimeout(function () {
   document.documentElement.classList.add('is-revealed');
 }, 900);
+
+/* =====================================================================
+   手机端横滑提示：首屏那排相片是横着划的，右边只露出下一张的一角，
+   很多人想不到要去划。补一支手画的箭头，划出去一段（或者已经划到头）
+   就自己让开，不挡相片。
+   ===================================================================== */
+(function () {
+  var wall = document.querySelector('.bwall');
+  var peek = document.querySelector('.bwall__peek');
+  if (!wall || !peek) return;
+
+  function check() {
+    var rest = wall.scrollWidth - wall.clientWidth - wall.scrollLeft;
+    if (wall.scrollLeft > 24 || rest <= 8) peek.classList.add('is-gone');
+  }
+
+  wall.addEventListener('scroll', check, { passive: true });
+  window.addEventListener('resize', check);
+  check();
+})();
