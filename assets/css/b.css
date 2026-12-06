@@ -28,7 +28,21 @@
 @font-face {
   font-family: "B-Song";      /* 思源宋体 Bold（子集化） */
   src: url("../fonts/songti.woff2") format("woff2");
-  font-weight: 400 900;
+  /* 这个文件只有 Bold 一个字重。原来写 400 900 会让浏览器以为它是
+     可变字重：正文 400 请求被直接映射到 Bold 字形（全站宋体其实一直是粗的），
+     500/600 时还会合成假粗。写真值，匹配行为才可预期。 */
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* 符号兜底：↦ ‹ › © 这些符号 SimHei 与 Noto Serif 里根本没有（母字体就没，
+   不是子集漏了），所以它们一直在掉系统字体、形状不受控。
+   这里用 unicode-range 精确接管，只在遇到这些字符时才去用系统符号字体，
+   不增加任何下载体积。 */
+@font-face {
+  font-family: "B-Sym";
+  src: local("Segoe UI Symbol"), local("Apple Symbols"), local("Noto Sans Symbols 2");
+  unicode-range: U+00A9, U+2039-203A, U+2190-21FF, U+2605-2606, U+3000, U+00B0, U+00D7, U+00F7, U+2103;
   font-display: swap;
 }
 
@@ -55,9 +69,14 @@
   /* 版心两侧留白（与 --read 一起决定栏的位置） */
   --pad-x:  clamp(16px, 3.6vw, 64px);
 
-  --f-body:  "B-Hei", "SimHei", "黑体", "Microsoft YaHei", sans-serif;
-  --f-song:  "B-Song", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", serif;
-  --f-disp:  "B-Display", "B-Hei", "SimHei", sans-serif;
+  /* 字体栈的规矩：自定义子集 → 各平台本机同族字体 → 符号兜底 → 通用族。
+     原来 --f-body 只有 SimHei / 微软雅黑，Mac 上两个都没有，会直接掉到
+     sans-serif（PingFang），字重和字宽全变；补上 Mac 的两支。
+     --f-song 把 Songti SC 提到 SimSun 之前：Windows 的 SimSun 是细宋体，
+     和这支 Noto Serif Bold 差一大截，能不落它就不落。 */
+  --f-body:  "B-Hei", "SimHei", "黑体", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "B-Sym", sans-serif;
+  --f-song:  "B-Song", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "B-Sym", serif;
+  --f-disp:  "B-Display", "B-Hei", "PingFang SC", "Microsoft YaHei", "B-Sym", sans-serif;
 
   --ease: cubic-bezier(.22, .68, .24, 1);
 }

@@ -37,13 +37,7 @@
   font-style: normal;
   font-display: swap;
 }
-@font-face {
-  font-family: "Ciallo-UI";                /* AdobeHeitiStd：页脚小字 */
-  src: url("../fonts/adobe-heiti.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+/* adobe-heiti.woff2 已废弃（仅 22 个汉字、无页面引用），这段不再需要 */
 
 /* ---------- 1. 令牌 / 重置 ------------------------------------------- */
 :root {
