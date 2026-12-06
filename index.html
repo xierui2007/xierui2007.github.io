@@ -49,7 +49,7 @@
 
   <div class="spine__index">
     <span>NO.</span>
-    <em>11</em>
+    <em data-issue-spine>03</em>
   </div>
 
   <div class="spine__bar"><i></i></div>
@@ -67,9 +67,12 @@
 
     <h1 class="sr-only">Ciallo⌒★ · 最新三帖</h1>
 
+    <!-- 刊头这行不写死：干支年与季节取「目录里最新那一篇的日期」，
+         帖数取「目录里的条目总数」，由 issue.js 算完填进来。
+         下面这串只是没跑脚本时的兜底，改文章时不用管它。 -->
     <p class="bhero__eyebrow">
       <span class="bhero__dot"></span>
-      甲辰年冬 · 第十一帖
+      <span data-issue-eyebrow>甲辰年秋 · 第三帖</span>
     </p>
 
     <div class="bwall-wrap">
@@ -81,7 +84,7 @@
               vector-effect="non-scaling-stroke"/>
       </svg>
 
-      <span class="bhero__stamp">NO.11</span>
+      <span class="bhero__stamp" data-issue-stamp>NO.03</span>
 
       <a class="bwall__card" href="3.html" style="--tilt:-1.2deg">
         <span class="bwall__pic">
@@ -156,7 +159,7 @@
     </div><!-- /.bwall-wrap -->
 
     <div class="bhero__foot">
-      <span>3 帖 · 2023—2024</span>
+      <span data-issue-range>3 帖 · 2023—2024</span>
       <span class="bhero__scroll">SCROLL ↓</span>
     </div>
 
@@ -168,7 +171,7 @@
   <main id="main" class="bindex">
     <div class="bindex__head">
       <h2>目录 <span>/ INDEX</span></h2>
-      <p>共 3 帖 · 2023—2024</p>
+      <p>共 <span data-issue-range>3 帖 · 2023—2024</span></p>
     </div>
 
     <div class="bindex__list">
@@ -258,6 +261,7 @@
 <script src="assets/vendor/sakana.min.js" defer></script>
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/b.js" defer></script>
+<script src="assets/js/issue.js" defer></script>
 <script src="assets/js/hero-memo.js" defer></script>
 <script src="assets/js/comments.js" defer></script>
 </body>

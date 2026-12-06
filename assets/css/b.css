@@ -255,18 +255,53 @@ a { color: inherit; }
   min-height: clamp(560px, calc(100vh - var(--header) - 80px), 780px);
   padding: clamp(24px, 2.6vw, 40px) clamp(16px, 2.8vw, 48px)
            clamp(16px, 2vw, 26px) clamp(16px, 3.8vw, 56px);
-  /* 漆带故意画过头，多出来的部分由这里裁掉：不管窗口多高，
-     它都正好齐着首屏下沿收口，不用算任何高度 */
   overflow: hidden;
-  /* 一道极浅的暖墙 + 左上角的斜光：让白相纸有东西可以“浮”着，
-     而不是白压白 */
+  /* 纸，不是墙：偏暖的近白。真正的“空间感”由下面那层稿纸格子和款识来做，
+     不靠刷颜色——大面积平涂的色块在 3px 黑线的体系里永远像个 UI 控件。 */
+  background: #fbf8f2;
+  /* 款识的文案由 issue.js 写进来（跟今天走），这句只是没跑脚本时的兜底 */
+  --issue-mark: "丙午年冬";
+}
+
+/* 稿纸：横竖各 34px 的极淡方格，上下渐隐。
+   于是这片白有了名分——它是一页纸，不是没画完。 */
+.bhero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background-image:
-    radial-gradient(130% 90% at 6% -10%, #fffdf7 0%, rgb(253 251 246 / 0%) 58%),
-    linear-gradient(180deg, #f3efe6 0%, #fbf8f2 58%, #fffefb 100%);
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 5.5%) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(90deg,  rgb(0 0 0 / 3.2%) 0 1px, transparent 1px 34px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 72%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 72%, transparent 100%);
+}
+
+/* 款：右上角落一行竖排淡字，写「今年什么年、什么季」。
+   中国书里的留白就是这么收的——空处上方落一行款，空就不再是空。 */
+.bhero::after {
+  content: var(--issue-mark);
+  position: absolute;
+  /* 右移量必须大于首屏右内边距，否则会被 overflow 从半字处切掉 */
+  right: calc(clamp(16px, 2.8vw, 48px) + 12px);
+  top: clamp(4px, .9vw, 16px);
+  writing-mode: vertical-rl;
+  font-family: var(--f-song);
+  font-size: clamp(40px, 4vw, 64px);
+  letter-spacing: .30em;
+  line-height: 1;
+  color: rgb(0 0 0 / 11%);
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 62%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 0, #000 62%, transparent 100%);
 }
 
 
 .bhero__eyebrow {
+  position: relative;
+  z-index: 1;
   margin: 0;
   display: flex;
   align-items: center;
@@ -314,11 +349,9 @@ a { color: inherit; }
 }
 
 /* ---------- 4b. 晾片绳：三张等大 + 一张贴的 ------------------------ */
-/* 外面这层：给“滑动提示箭头”一个不跟着相片滚的定位框，
-   顺便把薄荷漆带挂在这里 —— 挂在相片这一层，油漆线才永远落在相纸腰上。 */
+/* 外面这层只做一件事：给“滑动提示箭头”一个不跟着相片一起滚的定位框。 */
 .bwall-wrap {
-  /* 这几个尺子放在外层：油漆线的位置要用 --wall-pad，
-     而伪元素挂在 wrap 上，读不到 .bwall 里定义的变量 */
+  /* 尺子放在外层，内部相片与绳子共用同一套 */
   --wall-pad: clamp(54px, 6vw, 76px);
   --wall-gap: clamp(16px, 2.6vw, 44px);
   --memo-w: clamp(70px, 7vw, 98px);
@@ -328,22 +361,6 @@ a { color: inherit; }
   display: flex;
   align-self: center;
   min-width: 0;
-}
-
-/* 下半面墙刷成薄荷：油漆线就钉在晾片绳上，一路刷到首屏下沿
-   （多出来的部分被首屏裁掉）。于是“空”有了名分——那是一片刷过漆的墙，
-   相片全挂在这面墙里。左边淌过书脊，右边淌过边框，像刷墙时没收住手。 */
-.bwall-wrap::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  left: calc(-1 * clamp(16px, 3.8vw, 56px));
-  right: calc(-1 * clamp(16px, 2.8vw, 48px));
-  top: calc(var(--wall-pad) - 18px);
-  bottom: -220px;
-  background: #e9f5f4;
-  border-top: 1px solid rgb(0 0 0 / 45%);
-  pointer-events: none;
 }
 
 .bwall {
@@ -945,6 +962,14 @@ a { color: inherit; }
   }
   .bhero__eyebrow { font-size: 11px; letter-spacing: .18em; }
 
+  /* 手机上位置太窄，竖排的款会压到相片和横滑箭头上，收起来；
+     稿纸也只留横线，竖线在这个宽度里太密，会跟相片抢。 */
+  .bhero::after { display: none; }
+  .bhero::before {
+    background-image:
+      repeating-linear-gradient(180deg, rgb(0 0 0 / 6%) 0 1px, transparent 1px 30px);
+  }
+
   /* 手机上绳子收起来：改成一张挨一张横着翻，露出下一张的边 */
   .bwall-wrap {
     --memo-w: 88px;
@@ -953,8 +978,6 @@ a { color: inherit; }
     display: block;
     margin-top: 30px;
   }
-  /* 手机上绳子没了，油漆线改从相片顶上开始 */
-  .bwall-wrap::before { top: 0; }
   .bwall {
     display: flex;
     margin-top: 0;
