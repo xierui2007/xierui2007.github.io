@@ -116,7 +116,9 @@ body {
   padding: var(--header) 0 0 var(--rail);
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--f-body);
+  /* 默认字体必须落在覆盖 5090 字的阅读体上：任何没有显式声明字体的元素
+     （评论正文、表单、日期……）都在继承它，漏一处就是一个缺字。 */
+  font-family: var(--f-read);
   font-weight: 400;          /* ← 关键改动：正文不再全站加粗 */
   font-size: 16px;
   line-height: 1.5;
@@ -630,7 +632,7 @@ a { color: inherit; }
   display: block;
   height: 100%;
   padding: 9px 8px;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 10.5px;
   line-height: 1.75;
   letter-spacing: .02em;
@@ -660,7 +662,7 @@ a { color: inherit; }
   justify-content: space-between;
   gap: 4px;
   padding: 7px 0 8px;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 10.5px;
   letter-spacing: .05em;
   color: #3a3a3a;
@@ -838,7 +840,7 @@ a { color: inherit; }
   letter-spacing: .01em;
 }
 .entry__sub {
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 13px;
   line-height: 1.55;
   color: #3d3d3d;
@@ -1814,7 +1816,7 @@ a { color: inherit; }
   gap: 10px;
 }
 .cmt__nick {
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 15px;
   font-weight: 700;
   color: var(--ink);
@@ -1823,13 +1825,14 @@ a { color: inherit; }
 }
 .cmt__nick:hover { background: var(--mint); }
 .cmt__time {
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 12px;
   letter-spacing: .06em;
   color: var(--muted);
 }
 .cmt__text {
   margin: 6px 0 0;
+  font-family: var(--f-read);
   font-size: 15px;
   line-height: 1.85;
   word-break: break-word;
@@ -1891,7 +1894,7 @@ a { color: inherit; }
   padding: 8px 10px;
   border: 1px solid rgb(0 0 0 / 30%);
   background: var(--paper);
-  font-family: var(--f-body);
+  font-family: var(--f-read);
   font-size: 14px;
   color: var(--ink);
 }
@@ -2152,7 +2155,7 @@ body.b--memos > .bfoot { flex: 0 0 auto; }
   padding: 7px 9px;
   border: 1px solid rgb(0 0 0 / 22%);
   background: var(--paper);
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 12.5px;
   color: var(--ink);
 }
@@ -2169,7 +2172,7 @@ body.b--memos > .bfoot { flex: 0 0 auto; }
 .bmemos__empty {
   margin: 0;
   padding: 34px 0;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 13px;
   letter-spacing: .1em;
   color: var(--muted);
@@ -2180,7 +2183,7 @@ body.b--memos > .bfoot { flex: 0 0 auto; }
   align-items: center;
   gap: 12px;
   margin: 8px 0 0;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 11px;
   font-weight: 400;
   letter-spacing: .3em;
@@ -2236,7 +2239,7 @@ a.bmemo__cov:hover {
   display: grid;
   place-items: center;
   height: 100%;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 17px;
   color: var(--muted);
   background: #fff;
@@ -2251,7 +2254,7 @@ a.bmemo__cov:hover {
   align-items: baseline;
   gap: 2px 9px;
   margin: 0;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 12.5px;
   line-height: 1.5;
   letter-spacing: .03em;
@@ -2274,7 +2277,7 @@ a.bmemo__btitle:hover { border-color: var(--ink); }
   margin: 9px 0 0;
   padding: 0 0 0 10px;
   border-left: 2px solid var(--mint);
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 13px;
   line-height: 1.88;
   letter-spacing: .02em;
@@ -2289,7 +2292,7 @@ a.bmemo__btitle:hover { border-color: var(--ink); }
   border: 0;
   border-bottom: 1px solid rgb(0 0 0 / 28%);
   background: none;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 11px;
   letter-spacing: .05em;
   color: var(--muted);
@@ -2308,7 +2311,7 @@ a.bmemo__btitle:hover { border-color: var(--ink); }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 10px;
   letter-spacing: .12em;
   color: var(--muted);
@@ -2343,7 +2346,7 @@ a.bmemo__btitle:hover { border-color: var(--ink); }
   padding-bottom: 10px;
   margin-bottom: 11px;
   border-bottom: 1px solid rgb(0 0 0 / 10%);
-  font-family: var(--f-song);
+  font-family: var(--f-read);
 }
 .bmemo__stamp {
   flex: 0 0 auto;
@@ -2378,7 +2381,7 @@ a.bmemo__btitle:hover { border-color: var(--ink); }
 }
 .bmemo__id {
   margin-left: auto;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 10.5px;
   letter-spacing: .06em;
   color: #bdbdbd;
@@ -2421,7 +2424,7 @@ a.bmemo__btitle:hover { border-color: var(--ink); }
   align-items: baseline;
   gap: 6px;
   margin-top: 12px;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 11px;
   letter-spacing: .06em;
   color: var(--muted);
@@ -2446,7 +2449,7 @@ a.bmemo__btitle:hover { border-color: var(--ink); }
   padding: 9px 24px;
   border: 1px solid rgb(0 0 0 / 30%);
   background: var(--paper);
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 12px;
   letter-spacing: .2em;
   color: var(--ink);
@@ -2587,7 +2590,7 @@ body.bpub-page { padding: 0; background: var(--leaf); }
   padding: 9px 11px;
   border: 1px solid rgb(0 0 0 / 28%);
   background: var(--paper);
-  font-family: var(--f-body);
+  font-family: var(--f-read);
   font-size: 14px;
   color: var(--ink);
 }
