@@ -12,26 +12,48 @@
    色板与原站完全一致，只多一个纸色 --leaf 给正文阅读区。
    ===================================================================== */
 
-/* ---------- 0. 字体 ------------------------------------------------- */
+/* ---------- 0. 字体 -------------------------------------------------
+   为什么分四支，而不是「黑体正文 + 宋体标题」两支：
+
+   ① 正文不能用黑体。SimHei 是 90 年代的点阵转曲字体，16px 下横竖笔画粗
+      且密，中文长文读两百字就开始发糊；它和这套「宋体刊头 + 3px 黑线 +
+      纸色」的杂志骨架也不在一个语系里。
+   ② 正文不能用宋体 Bold。B-Song 只有 700 一个字重，拿来当正文等于全篇
+      加粗，同样糊——这是上一版正文发灰的第二个原因。
+   ③ 随笔正文来自数据库，是动态文字，精确子集永远追不上用户下一句写什么。
+      所以阅读用字要按 GB2312 一级 3755 字兜底（songti-r 共 3946 字）。
+
+   结论：标题/刊头走 B-Song(700)，正文/随笔走 B-Song-R(400)，
+   界面小字仍走 B-Hei(400)，星岩乐黑退回「短标记」本职（CIALLO、NO.03、页码）。
+
+   带 ?v= 是给浏览器缓存用的：woff2 文件名不变时，旧的缺字版本会被免检复用，
+   改一次字表就要抬一次版本号。
+   ------------------------------------------------------------------- */
 @font-face {
   font-family: "B-Display";   /* 字魂189号·星岩乐黑 */
-  src: url("../fonts/xingyan.woff2") format("woff2");
+  src: url("../fonts/xingyan.woff2?v=3") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "B-Hei";       /* 黑体 */
-  src: url("../fonts/simhei.woff2") format("woff2");
+  font-family: "B-Hei";       /* 黑体：只用于界面小字 */
+  src: url("../fonts/simhei.woff2?v=3") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "B-Song";      /* 思源宋体 Bold（子集化） */
-  src: url("../fonts/songti.woff2") format("woff2");
+  font-family: "B-Song";      /* 思源宋体 Bold：标题、刊头、强调 */
+  src: url("../fonts/songti.woff2?v=3") format("woff2");
   /* 这个文件只有 Bold 一个字重。原来写 400 900 会让浏览器以为它是
      可变字重：正文 400 请求被直接映射到 Bold 字形（全站宋体其实一直是粗的），
      500/600 时还会合成假粗。写真值，匹配行为才可预期。 */
   font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "B-Song-R";    /* 思源宋体 Regular：正文阅读（GB2312 一级兜底） */
+  src: url("../fonts/songti-r.woff2?v=3") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -77,6 +99,10 @@
   --f-body:  "B-Hei", "SimHei", "黑体", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "B-Sym", sans-serif;
   --f-song:  "B-Song", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "B-Sym", serif;
   --f-disp:  "B-Display", "B-Hei", "PingFang SC", "Microsoft YaHei", "B-Sym", sans-serif;
+  /* 阅读体：正文、随笔、引用、导语一律用它。
+     子集缺字时往系统宋体落（Mac 是 Songti SC，Windows 是 SimSun），
+     宁可细一点，也不要落回宋体 Bold —— 同族不同重会比不同族更刺眼。 */
+  --f-read:  "B-Song-R", "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif CJK SC", "SimSun", "B-Sym", serif;
 
   --ease: cubic-bezier(.22, .68, .24, 1);
 }
@@ -95,7 +121,12 @@ body {
   font-size: 16px;
   line-height: 1.5;
   overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
+  /* 这里原来写着 -webkit-font-smoothing: antialiased。
+     它是 macOS 的惯例（让字变细），但在 Windows 上含义完全不同：
+     Chrome / Edge 会因此关掉 ClearType 的亚像素渲染，改用灰度抗锯齿——
+     中文字形笔画密集，灰度 AA 一上，笔画边缘就是一层灰，小字直接糊掉。
+     「文章看起来糊糊的」有一半是这一行造成的。Windows 用户占大头，
+     删掉它；macOS 只是字略粗半档，清晰度换粗一点，划算。 */
 }
 
 img { border: 0; max-width: 100%; }
@@ -795,9 +826,16 @@ a { color: inherit; }
   color: var(--muted);
 }
 .entry__title {
-  font-family: var(--f-disp);
+  /* 这里原来是星岩乐黑，而星岩乐黑的母字体根本没有「時」「〇」这些字
+     （它只是一支 1600 字上下的展示体），于是「十一月一十夜 三時」的
+     「時」一直掉到系统宋体，在一行大字里格外扎眼。
+     标题是最不能缺字的位置 —— 换成与刊头同族的宋体 Bold，字形统一、
+     字库也够用；星岩乐黑退回短标记（CIALLO / NO.03 / 页码）本职。 */
+  font-family: var(--f-song);
+  font-weight: 700;
   font-size: clamp(19px, 1.7vw, 26px);
-  line-height: 1.16;
+  line-height: 1.2;
+  letter-spacing: .01em;
 }
 .entry__sub {
   font-family: var(--f-song);
@@ -1202,7 +1240,7 @@ a { color: inherit; }
   align-items: center;
   gap: 12px;
   margin: 0;
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 12px;
   letter-spacing: .24em;
   color: var(--muted);
@@ -1235,7 +1273,7 @@ a { color: inherit; }
   gap: 8px 26px;
   margin: clamp(10px, 1vw, 14px) auto 0;
   padding-bottom: clamp(14px, 1.4vw, 20px);
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 12px;
   letter-spacing: .16em;
   color: #4a4a4a;
@@ -1285,7 +1323,7 @@ a { color: inherit; }
   background: var(--paper);
   border-top: var(--rule);
   border-right: var(--rule);
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 11px;
   letter-spacing: .18em;
   color: #3a3a3a;
@@ -1314,7 +1352,7 @@ a { color: inherit; }
   justify-content: space-between;
   padding-bottom: 9px;
   border-bottom: var(--rule);
-  font-family: var(--f-song);
+  font-family: var(--f-read);
   font-size: 12px;
   letter-spacing: .2em;
 }
@@ -1326,6 +1364,7 @@ a { color: inherit; }
 }
 .btoc ol { margin: 10px 0 0; padding: 0; list-style: none; }
 .btoc a {
+  font-family: var(--f-read);
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
   gap: 4px;
@@ -1353,14 +1392,20 @@ a { color: inherit; }
 .btoc a.is-on em { color: var(--ink); }
 
 /* ---------- 14. 正文排版 -------------------------------------------- */
+/* 17px 黑体 + .02em 字距是「糊」的配方：黑体 16-17px 笔画密，
+   而 .02em 在 17px 上只有 0.34px，每个字的 x 坐标都落在半像素上，
+   浏览器只能给笔画边缘糊一层灰。所以换宋体 Regular、抬到 18px、
+   字距归零、颜色压到纯黑 —— 清晰度是靠这四个数一起挣的，不是换字体就完。
+   字距真要松，得给整数 px（见下方 macOS 的 1px 微调），别用 em。 */
 .bprose {
   grid-column: 2;
   grid-row: 1;
   min-width: 0;
-  font-size: 17px;
-  line-height: 1.95;
-  letter-spacing: .02em;
-  color: #111;
+  font-family: var(--f-read);
+  font-size: 18px;
+  line-height: 1.9;
+  letter-spacing: 0;
+  color: #000;
 }
 
 .bprose > p {
@@ -1368,11 +1413,12 @@ a { color: inherit; }
 }
 .bprose > p:first-of-type { margin-top: 0; }
 
-/* 首字下沉：宋体大字压三行，黑体正文让位 */
+/* 首字下沉：宋体 Bold 大字压三行，和 Regular 正文拉开对比 */
 .bprose > p.is-lede::first-letter {
   float: left;
   margin: .04em .14em 0 0;
   font-family: var(--f-song);
+  font-weight: 700;
   font-size: 3.15em;
   line-height: .9;
 }
@@ -1402,13 +1448,15 @@ a { color: inherit; }
 
 .bprose h3 {
   margin: 1.9em 0 .1em;
-  font-family: var(--f-body);
-  font-size: 18px;
+  /* 原来这里用 B-Hei（只有 400 字形）却写 700，浏览器只能做合成假粗：
+     把字形外轮廓整体加粗一圈，边缘就是毛的。凡是要粗，就得给一支真 Bold。 */
+  font-family: var(--f-song);
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.5;
 }
 
-.bprose strong { font-weight: 700; }
+.bprose strong { font-family: var(--f-song); font-weight: 700; }
 .bprose em, .bprose i { font-style: italic; }
 
 .bprose a {
@@ -1424,10 +1472,10 @@ a { color: inherit; }
   margin: 1.8em 0;
   padding: 4px 0 4px 20px;
   border-left: 3px solid var(--mint);
-  font-family: var(--f-song);
-  font-size: 15.5px;
+  font-family: var(--f-read);
+  font-size: 17px;
   line-height: 1.9;
-  color: #333;
+  color: #2b2b2b;
 }
 .bprose blockquote p { margin: .5em 0 0; }
 .bprose blockquote p:first-child { margin-top: 0; }
@@ -1469,11 +1517,17 @@ a { color: inherit; }
 }
 .bprose .sub-h {
   margin: 1.8em 0 0;
-  font-family: var(--f-body);
-  font-size: 17px;
+  /* 原先是 B-Hei + 700：黑体只有 400 字形，700 是浏览器合成的假粗，边缘发毛 */
+  font-family: var(--f-song);
+  font-size: 18px;
   font-weight: 700;
 }
-.bprose ol.notes { padding-left: 1.2em; font-size: 14px; color: #333; }
+.bprose ol.notes {
+  padding-left: 1.2em;
+  font-family: var(--f-read);
+  font-size: 15px;
+  color: #333;
+}
 .bprose ol.notes li { margin: .7em 0 0; }
 .bprose ol.notes li:target { background: #e6fbfb; }
 .bprose ol.notes a { text-decoration: none; color: var(--blue); }
@@ -1588,7 +1642,8 @@ a { color: inherit; }
   font-weight: 400;
   color: var(--ink);
 }
-.babout .bprose { font-size: 16.5px; }
+/* 关于页和文章页用同一套阅读字号，别让人在两个页面之间来回适应 */
+.babout .bprose { font-size: 18px; }
 
 /* =====================================================================
    16. 窄屏
@@ -1608,7 +1663,7 @@ a { color: inherit; }
     width: 100%;
     max-width: var(--read);
     justify-self: center;
-    font-size: 16.5px;
+    font-size: 17px;
   }
   .bpost__end { margin-left: auto; margin-right: auto; }
 }
@@ -1636,11 +1691,11 @@ a { color: inherit; }
   .bpost__cover figcaption { font-size: 10px; padding: 5px 10px 6px; }
 
   .bpost__body { padding: 26px var(--pad-x) 0; }
-  .bprose { font-size: 16px; line-height: 1.9; letter-spacing: .01em; }
+  .bprose { font-size: 17px; line-height: 1.88; letter-spacing: 0; }
   .bprose > p.is-lede::first-letter { font-size: 2.9em; }
   .bprose h2 { font-size: 19px; margin-top: 2em; }
   .bprose img { margin: 1.4em 0; }
-  .bprose blockquote { padding-left: 14px; font-size: 15px; }
+  .bprose blockquote { padding-left: 14px; font-size: 16px; }
 
   .bpost__end {
     width: calc(100% - var(--pad-x) * 2);
@@ -2331,11 +2386,14 @@ a.bmemo__btitle:hover { border-color: var(--ink); }
 }
 
 .bmemo__text {
-  font-family: var(--f-song);
-  font-size: 15px;
+  /* 随笔正文是从数据库取回来的动态文字，精确子集永远对不上它，
+     以前用只有 1665 字的 B-Song，一篇随笔里就有大半字掉系统宋体。
+     换成 GB2312 一级兜底的 B-Song-R，日常写作基本不会再遇到缺字。 */
+  font-family: var(--f-read);
+  font-size: 16.5px;
   line-height: 1.92;
-  letter-spacing: .01em;
-  color: #232323;
+  letter-spacing: 0;
+  color: #1a1a1a;
 }
 .bmemo__text p { margin: 0 0 .6em; }
 .bmemo__text p:last-child { margin-bottom: 0; }
@@ -2709,7 +2767,7 @@ body.bpub-page { padding: 0; background: var(--leaf); }
     text-align: left;
   }
   .bmemo__side b { font-size: 15px; letter-spacing: .02em; }
-  .bmemo__text { font-size: 15px; line-height: 1.9; }
+  .bmemo__text { font-size: 16px; line-height: 1.9; }
   .bmemo__fig img { max-height: 62vh; }
   .bpub__form { padding: 16px; }
   .bpub__recent li { grid-template-columns: 76px minmax(0, 1fr) auto; }
